@@ -1,0 +1,744 @@
+@model HealthDeclarationViewModel
+
+@{
+    ViewData["Title"] = "Tờ Khai Báo Sức Khỏe Online";
+    ViewData["HideTopBar"] = true;
+    if (ViewContext.HttpContext.Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+    {
+        Layout = null; // Bỏ Layout (Header/Footer) nếu được gọi qua AJAX (trong Modal)
+    }
+}
+
+<style>
+    .health-declaration-container {
+        max-width: 900px;
+        margin: 20px auto;
+        background-color: #f8f9fa;
+        padding: 0;
+        border: 2px solid #b3d9ff;
+        border-radius: 8px;
+    }
+
+    .header-banner {
+        background-color: #d32f2f;
+        color: white;
+        padding: 20px;
+        text-align: center;
+        border-radius: 8px 8px 0 0;
+    }
+
+    .header-banner h3 {
+        margin: 5px auto;
+        font-weight: bold;
+        font-size: 24px;
+        text-align: center;
+    }
+
+    .header-banner p {
+        margin: 5px 0;
+        font-size: 14px;
+    }
+
+    .close-btn {
+        position: absolute;
+        right: 20px;
+        top: 20px;
+        background: none;
+        border: none;
+        color: white;
+        font-size: 28px;
+        cursor: pointer;
+    }
+
+    .form-section {
+        background: white;
+        margin: 15px;
+        padding: 20px;
+        border-radius: 5px;
+    }
+
+    .section-title {
+        color: #0056b3;
+        font-weight: bold;
+        font-size: 16px;
+        margin-bottom: 15px;
+        text-transform: uppercase;
+    }
+
+    .info-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 15px;
+        margin-bottom: 15px;
+    }
+
+    .info-row.full {
+        grid-template-columns: 1fr;
+    }
+
+    .info-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .info-group label {
+        font-weight: bold;
+        margin-bottom: 5px;
+        font-size: 13px;
+        color: #333;
+    }
+
+    .info-group .value {
+        padding: 10px;
+        background-color: #f0f0f0;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 14px;
+    }
+
+    .form-group {
+        margin-bottom: 15px;
+    }
+
+    .form-group label {
+        font-weight: bold;
+        margin-bottom: 8px;
+        display: block;
+        font-size: 13px;
+        color: #333;
+    }
+
+    .form-group input[type="number"] {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 14px;
+    }
+
+    .form-group input[type="number"]:placeholder-shown {
+        color: #999;
+    }
+
+    .body-index-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        margin-bottom: 15px;
+    }
+
+    .warning-box {
+        background-color: #fff3cd;
+        border: 1px solid #ffc107;
+        border-radius: 4px;
+        padding: 15px;
+        margin-bottom: 15px;
+        color: #856404;
+    }
+
+    .warning-box strong {
+        display: block;
+        margin-bottom: 5px;
+    }
+
+    .questions-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 15px;
+    }
+
+    .questions-table thead {
+        background-color: #f8f9fa;
+    }
+
+    .questions-table th {
+        padding: 12px;
+        text-align: left;
+        font-weight: bold;
+        border-bottom: 2px solid #dee2e6;
+        font-size: 13px;
+    }
+
+    .questions-table td {
+        padding: 12px;
+        border-bottom: 1px solid #dee2e6;
+        font-size: 14px;
+    }
+
+    .questions-table .question-col {
+        width: 50%;
+    }
+
+    .questions-table .checkbox-col {
+        width: 25%;
+        text-align: center;
+    }
+
+    .questions-table input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        cursor: pointer;
+    }
+
+    .button-group {
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #dee2e6;
+    }
+
+    .btn-custom {
+        padding: 10px 30px;
+        font-size: 14px;
+        font-weight: bold;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-cancel {
+        background-color: #6c757d;
+        color: white;
+    }
+
+    .btn-cancel:hover {
+        background-color: #5a6268;
+    }
+
+    .btn-submit {
+        background-color: #d32f2f;
+        color: white;
+    }
+
+    .btn-submit:hover {
+        background-color: #b71c1c;
+    }
+
+    .btn-update {
+        background-color: #0056b3;
+        color: white;
+    }
+
+    .form-group select {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 14px;
+        background-color: white;
+        cursor: pointer;
+    }
+
+    .form-group select:disabled {
+        background-color: #e9ecef;
+        cursor: not-allowed;
+    }
+
+    .slot-info {
+        font-size: 12px;
+        color: #666;
+        margin-top: 5px;
+    }
+
+    .slot-full {
+        color: #dc3545;
+        font-weight: bold;
+    }
+
+    .slot-available {
+        color: #28a745;
+    }
+
+    .card {
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .card.selected {
+        background-color: #e7f3ff !important;
+        border-color: #0056b3 !important;
+        border-width: 3px !important;
+        box-shadow: 0 4px 12px rgba(0, 86, 179, 0.3);
+    }
+
+    .card.disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    .card.disabled:hover {
+        transform: none;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+</style>
+
+<div class="health-declaration-container">
+    @if (Layout != null) {
+    <div class="header-banner">
+        <h3>Tờ Khai Báo Sức Khỏe Online</h3>
+        <p>Phần A: Dành cho người hiến máu</p>
+    </div>
+    }
+
+    @if (ViewBag.IsBanned == true)
+    {
+        <div style="background-color: #f8d7da; border: 2px solid #f5c6cb; border-radius: 8px; padding: 20px; margin: 20px; color: #721c24;">
+            <div style="display: flex; align-items: flex-start; gap: 15px;">
+                <i class="bi bi-x-circle-fill" style="font-size: 28px; margin-top: 2px;"></i>
+                <div>
+                    <strong style="font-size: 18px;">@ViewBag.BannedReason</strong>
+                    <p style="margin: 8px 0 0 0; font-size: 15px;">
+                        Bạn chưa đủ điều kiện tham gia hiến máu theo quy định y tế do phát hiện bệnh lây truyền qua đường máu.
+                    </p>
+                </div>
+            </div>
+        </div>
+    }
+    else if (Model.HasActiveAppointment)
+    {
+        <div style="background-color: #f8d7da; border: 2px solid #f5c6cb; border-radius: 8px; padding: 20px; margin: 20px; color: #721c24;">
+            <div style="display: flex; align-items: flex-start; gap: 15px;">
+                <i class="bi bi-exclamation-circle-fill" style="font-size: 28px; margin-top: 2px;"></i>
+                <div>
+                    <strong style="font-size: 18px;">Bạn đã có lịch hẹn hiến máu</strong>
+                    <p style="margin: 8px 0 0 0; font-size: 15px;">
+                        Lịch hẹn của bạn đã được đăng ký. Bạn không thể đăng ký sự kiện mới.
+                    </p>
+                    <p style="margin: 8px 0 0 0; font-size: 14px;">
+                        Vui lòng hoàn thành hoặc hủy lịch hẹn hiện tại trước khi đăng ký sự kiện mới.
+                    </p>
+                </div>
+            </div>
+        </div>
+    }
+
+    <form id="healthDeclarationForm" method="post" action="/Donor/SubmitHealthDeclaration">
+        <!-- Phần I: Thông tin chung -->
+        <div class="form-section">
+            <div class="section-title">I. THÔNG TIN CHUNG</div>
+
+            <div class="info-row">
+                <div class="info-group">
+                    <label>Họ tên:</label>
+                    <div class="value">@Model.HoTen</div>
+                </div>
+                <div class="info-group">
+                    <label>Sinh ngày:</label>
+                    <div class="value">@Model.NgaySinh.ToString("dd/MM/yyyy")</div>
+                </div>
+                <div class="info-group">
+                    <label>Số CCCD:</label>
+                    <div class="value">@Model.CCCD</div>
+                </div>
+            </div>
+
+            <div class="info-row full">
+                <div class="info-group">
+                    <label>Nơi ở (Địa chỉ):</label>
+                    <div class="value">@Model.DiaChi</div>
+                </div>
+            </div>
+
+            <div class="info-row">
+                <div class="info-group">
+                    <label>Tên sự kiện:</label>
+                    <div class="value">@Model.TenSuKien</div>
+                </div>
+                <div class="info-group">
+                    <label>Thời gian bắt đầu:</label>
+                    <div class="value">@Model.ThoiGianBatDau.ToString("dd/MM/yyyy")</div>
+                </div>
+                <div class="info-group">
+                    <label>Thời gian kết thúc:</label>
+                    <div class="value">@Model.ThoiGianKetThuc.ToString("dd/MM/yyyy")</div>
+                </div>
+            </div>
+
+            <!-- Danh sách khung thời gian -->
+            <div class="info-row full">
+                <div class="form-group">
+                    <label for="MaKhungThoiGian">Chọn khung thời gian hiến máu <span style="color: red;">*</span></label>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px;">
+                        @if (Model.DanhSachKhungThoiGian != null && Model.DanhSachKhungThoiGian.Any())
+                        {
+                            @foreach (var khung in Model.DanhSachKhungThoiGian)
+                            {
+                                var soChoConLai = khung.SoNguoiToiDa - khung.SoNguoiDaDat;
+                                var hetCho = soChoConLai <= 0 || Model.HasActiveAppointment || ViewBag.IsBanned == true;
+                                var borderColor = hetCho ? "border-danger" : "border-success";
+                                var bgColor = hetCho ? "bg-light" : "bg-light";
+                                var isDisabled = hetCho ? "disabled" : "";
+
+                                <div class="card @borderColor @bgColor @isDisabled" style="border: 2px solid; cursor: @(hetCho ? "not-allowed" : "pointer"); transition: all 0.2s; @(hetCho ? "opacity: 0.6;" : "")"
+                                     onclick="@(hetCho ? "" : $"selectTimeSlot(this, '{khung.MaKhungThoiGian}')")" data-ma-khung="@khung.MaKhungThoiGian">
+                                    <div class="card-body p-3">
+                                        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 8px;">
+                                            <div style="display: flex; align-items: center; gap: 8px;">
+                                                <input type="radio" class="form-check-input" style="margin: 0; pointer-events: none;" @isDisabled />
+                                                <strong style="font-size: 15px;">@khung.GioMoGioDong</strong>
+                                            </div>
+                                            @if (Model.HasActiveAppointment)
+                                            {
+                                                <span class="badge bg-warning" style="color: #000;">Bạn có lịch hẹn</span>
+                                            }
+                                            else if (hetCho)
+                                            {
+                                                <span class="badge bg-danger">Hết chỗ</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-success">Còn chỗ</span>
+                                            }
+                                        </div>
+                                        <div style="font-size: 13px; color: #666; line-height: 1.6;">
+                                            <div>Tối đa: <strong>@khung.SoNguoiToiDa</strong> người</div>
+                                            <div>Đã đặt: <strong>@khung.SoNguoiDaDat</strong> người</div>
+                                            <div style="color: @(hetCho ? "#dc3545" : "#28a745"); font-weight: bold;">
+                                                Còn lại: @soChoConLai chỗ
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </div>
+                    
+                    <!-- Ô text box hiển thị giờ đã chọn -->
+                    <div class="mt-4 p-3" style="background-color: #f8f9fa; border: 2px dashed #0056b3; border-radius: 8px;">
+                        <label style="font-weight: bold; color: #0056b3; margin-bottom: 8px; display: block; font-size: 15px;">
+                            <i class="bi bi-check-circle-fill me-1"></i> KHUNG GIỜ ĐÃ CHỌN:
+                        </label>
+                        <input type="text" id="DisplaySelectedSlot" class="form-control text-center" readonly 
+                               placeholder="-- Bạn chưa chọn khung giờ nào --" 
+                               style="background-color: #ffffff; border: 1px solid #ced4da; color: #d32f2f; font-weight: bold; font-size: 16px; padding: 12px; cursor: default; transition: all 0.3s;">
+                    </div>
+
+                    <!-- Hidden select for form submission -->
+                    <select id="MaKhungThoiGian" name="MaKhungThoiGian" required style="display: none;">
+                        <option value="">-- Vui lòng chọn khung thời gian --</option>
+                        @if (Model.DanhSachKhungThoiGian != null && Model.DanhSachKhungThoiGian.Any())
+                        {
+                            @foreach (var khung in Model.DanhSachKhungThoiGian)
+                            {
+                                var displayText = khung.GioMoGioDong + (khung.CoSan ? $" - Còn {khung.SoNguoiToiDa - khung.SoNguoiDaDat} chỗ" : " - Hết chỗ");
+                                @if (!khung.CoSan)
+                                {
+                                    <option value="@khung.MaKhungThoiGian" disabled>@displayText</option>
+                                }
+                                else
+                                {
+                                    <option value="@khung.MaKhungThoiGian">@displayText</option>
+                                }
+                            }
+                        }
+                    </select>
+                    <div id="val-msg-khung-thoi-gian" class="field-validation-valid text-danger" data-valmsg-for="MaKhungThoiGian" data-valmsg-replace="true"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Phần II: Chỉ số cơ thể -->
+        <div class="form-section">
+            <div class="section-title">II. CHỈ SỐ CƠ THỂ</div>
+            <p style="font-size: 13px; color: #666; margin-bottom: 15px;">
+                Thông tin này giúp bác sĩ quyết định lượng máu hiến phù hợp (250ml, 350ml hay 450ml).
+            </p>
+
+            <div class="body-index-row">
+                <div class="form-group">
+                    <label for="ChieuCao">Chiều cao (cm) <span style="color: red;">*</span></label>
+                    <input type="number" id="ChieuCao" name="ChieuCao" placeholder="Ví dụ: 170" 
+                           value="@Model.ChieuCao" required>
+                    <span id="heightError" class="text-danger mt-1 d-block" style="font-size: 13px; display: none;"></span>
+                </div>
+                <div class="form-group">
+                    <label for="CanNang">Cân nặng (kg) <span style="color: red;">*</span></label>
+                    <input type="number" id="CanNang" name="CanNang" placeholder="Ví dụ: 65" 
+                           step="0.1" value="@Model.CanNang" required>
+                    <span id="weightError" class="text-danger mt-1 d-block" style="font-size: 13px; display: none;"></span>
+                </div>
+            </div>
+
+            <div class="warning-box">
+                <strong>⚠️ Để an toàn cho bạn và người nhận máu của bạn, hãy vui lòng trả lời các câu hỏi về sức khỏe sau đây (Đánh dấu Có/Không)</strong>
+            </div>
+        </div>
+
+        <!-- Phần III: 5 Câu hỏi sức khỏe -->
+        <div class="form-section">
+            <div class="section-title">III. CÂU HỎI SỨC KHỎE</div>
+
+            <table class="questions-table">
+                <thead>
+                    <tr>
+                        <th class="question-col">Câu hỏi</th>
+                        <th class="checkbox-col">Có</th>
+                        <th class="checkbox-col">Không</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Câu hỏi 1 -->
+                    <tr>
+                        <td class="question-col">
+                            <strong>1.</strong> Hôm nay bạn có khỏe không?
+                        </td>
+                        <td class="checkbox-col">
+                            <input type="radio" id="q1_yes" name="CoKhoeHom" value="true" required>
+                        </td>
+                        <td class="checkbox-col">
+                            <input type="radio" id="q1_no" name="CoKhoeHom" value="false">
+                        </td>
+                    </tr>
+                    <!-- Câu hỏi 2 -->
+                    <tr>
+                        <td class="question-col">
+                            <strong>2.</strong> Hôm qua bạn có uống rượu, bia hoặc thức khuya không?
+                        </td>
+                        <td class="checkbox-col">
+                            <input type="radio" id="q2_yes" name="CoUongRuouBia" value="true" required>
+                        </td>
+                        <td class="checkbox-col">
+                            <input type="radio" id="q2_no" name="CoUongRuouBia" value="false">
+                        </td>
+                    </tr>
+                    <!-- Câu hỏi 3 -->
+                    <tr>
+                        <td class="question-col">
+                            <strong>3.</strong> Bạn có bị sốt, ho, đau họng hoặc cảm cúm không?
+                        </td>
+                        <td class="checkbox-col">
+                            <input type="radio" id="q3_yes" name="CoSotHoCuaTho" value="true" required>
+                        </td>
+                        <td class="checkbox-col">
+                            <input type="radio" id="q3_no" name="CoSotHoCuaTho" value="false">
+                        </td>
+                    </tr>
+                    <!-- Câu hỏi 4 -->
+                    <tr>
+                        <td class="question-col">
+                            <strong>4.</strong> Bạn có bị đau đầu, chóng mặt hoặc buồn nôn không?
+                        </td>
+                        <td class="checkbox-col">
+                            <input type="radio" id="q4_yes" name="CoDauDauChoMat" value="true" required>
+                        </td>
+                        <td class="checkbox-col">
+                            <input type="radio" id="q4_no" name="CoDauDauChoMat" value="false">
+                        </td>
+                    </tr>
+                    <!-- Câu hỏi 5 -->
+                    <tr>
+                        <td class="question-col">
+                            <strong>5.</strong> Bạn có đang uống thuốc hoặc điều trị bệnh gì không?
+                        </td>
+                        <td class="checkbox-col">
+                            <input type="radio" id="q5_yes" name="CoDangUongThuoc" value="true" required>
+                        </td>
+                        <td class="checkbox-col">
+                            <input type="radio" id="q5_no" name="CoDangUongThuoc" value="false">
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Nút hành động -->
+        <div class="form-section" style="border: none; background: transparent; padding: 15px;">
+            <div class="button-group">
+                @if (Layout == null) {
+                    <button type="button" class="btn-custom btn-cancel" data-bs-dismiss="modal">Hủy bỏ</button>
+                }
+                else {
+                    <button type="button" class="btn-custom btn-cancel" onclick="window.location.href='@Url.Action("DonationSchedule", "Donor")'">Hủy bỏ</button>
+                }
+                @if (ViewBag.IsBanned == true)
+                {
+                    <button type="submit" class="btn-custom btn-submit" disabled style="opacity: 0.6; cursor: not-allowed;">Nộp tờ khai (Chưa đủ điều kiện)</button>
+                }
+                else if (Model.HasActiveAppointment)
+                {
+                    <button type="submit" class="btn-custom btn-submit" disabled style="opacity: 0.6; cursor: not-allowed;">Nộp tờ khai (Bạn đã có lịch hẹn)</button>
+                }
+                else
+                {
+                    <button type="submit" class="btn-custom btn-submit">Nộp tờ khai</button>
+                }
+            </div>
+        </div>
+
+        <input type="hidden" name="MaSuKien" value="@Model.MaSuKien">
+        <input type="hidden" name="MaNguoiHien" value="@Model.MaNguoiHien">
+    </form>
+</div>
+
+<script>
+    // Carregar slot de tempo salvo ao inicializar a página
+    document.addEventListener('DOMContentLoaded', function() {
+        const hasActiveAppointment = @Model.HasActiveAppointment.ToString().ToLower();
+        const isBanned = @(ViewBag.IsBanned == true ? "true" : "false");
+        
+        if (hasActiveAppointment || isBanned) {
+            // Disable tất cả input khi có lịch hẹn đang hoạt động
+            const form = document.getElementById('healthDeclarationForm');
+            const inputs = form.querySelectorAll('input[type="number"], select, input[type="radio"]');
+            inputs.forEach(input => {
+                input.disabled = true;
+                input.style.cursor = 'not-allowed';
+            });
+            
+            // Disable toàn bộ card khung thời gian
+            document.querySelectorAll('.card[data-ma-khung]').forEach(card => {
+                card.classList.add('disabled');
+                card.style.pointerEvents = 'none';
+                card.style.opacity = '0.6';
+            });
+        }
+        
+        const savedMaKhungThoiGian = '@Model.MaKhungThoiGian';
+        
+        if (savedMaKhungThoiGian && savedMaKhungThoiGian !== '') {
+            // Encontrar o card correspondente
+            const savedCard = document.querySelector(`[data-ma-khung="${savedMaKhungThoiGian}"]`);
+            if (savedCard && !hasActiveAppointment) {
+                // Auto-selecionar o card salvo
+                setTimeout(() => {
+                    selectTimeSlot(savedCard, savedMaKhungThoiGian);
+                }, 100);
+            }
+        }
+    });
+
+    // Function để chọn khung thời gian từ danh sách card
+    function selectTimeSlot(cardElement, maKhungThoiGian) {
+        if (cardElement.classList.contains('disabled')) {
+            return;
+        }
+
+        // Xóa class "selected" từ tất cả card
+        document.querySelectorAll('.card[data-ma-khung]').forEach(card => {
+            card.classList.remove('selected');
+            const radio = card.querySelector('input[type="radio"]');
+            if (radio) radio.checked = false;
+        });
+
+        // Thêm class "selected" vào card được chọn
+        cardElement.classList.add('selected');
+        const selectedRadio = cardElement.querySelector('input[type="radio"]');
+        if (selectedRadio) selectedRadio.checked = true;
+
+        // Hiển thị text lên ô Input TextBox
+        const timeText = cardElement.querySelector('strong').innerText;
+        document.getElementById('DisplaySelectedSlot').value = timeText;
+        document.getElementById('DisplaySelectedSlot').style.backgroundColor = '#e7f3ff';
+        document.getElementById('DisplaySelectedSlot').style.borderColor = '#0056b3';
+
+        // Cập nhật dropdown chọn khung thời gian
+        const select = document.getElementById('MaKhungThoiGian');
+        select.value = maKhungThoiGian;
+        
+        // Xóa thông báo lỗi nếu có (để tương thích với unobtrusive validation)
+        const validationMessage = document.querySelector("[data-valmsg-for='MaKhungThoiGian']");
+        if (validationMessage) {
+            validationMessage.classList.remove("field-validation-error");
+            validationMessage.classList.add("field-validation-valid");
+            validationMessage.innerHTML = '';
+        }
+    }
+
+    document.getElementById('healthDeclarationForm').addEventListener('submit', function(e) {
+        // Kiểm tra xem đã chọn khung giờ chưa
+        const khungThoiGian = document.getElementById('MaKhungThoiGian').value;
+        if (!khungThoiGian) {
+            e.preventDefault();
+            const displayBox = document.getElementById('DisplaySelectedSlot');
+            displayBox.style.borderColor = '#dc3545';
+            displayBox.style.backgroundColor = '#fff3cd';
+            displayBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            alert('Vui lòng nhấp chọn một khung thời gian hiến máu ở phía trên!');
+            return false;
+        }
+
+        // Validate all questions are answered
+        const questions = [
+            'CoKhoeHom',
+            'CoUongRuouBia',
+            'CoSotHoCuaTho',
+            'CoDauDauChoMat',
+            'CoDangUongThuoc'
+        ];
+
+        let allAnswered = true;
+        for (const q of questions) {
+            const checked = document.querySelector(`input[name="${q}"]:checked`);
+            if (!checked) {
+                allAnswered = false;
+                break; // Exit loop early
+            }
+        }
+
+        if (!allAnswered) {
+            e.preventDefault();
+            alert('Vui lòng trả lời tất cả các câu hỏi sức khỏe.');
+            return false;
+        }
+
+        // Validate height and weight
+        const heightInput = document.getElementById('ChieuCao');
+        const weightInput = document.getElementById('CanNang');
+        const height = parseFloat(heightInput.value);
+        const weight = parseFloat(weightInput.value);
+        
+        const heightError = document.getElementById('heightError');
+        const weightError = document.getElementById('weightError');
+        
+        // Khôi phục trạng thái ban đầu
+        heightError.style.display = 'none';
+        weightError.style.display = 'none';
+        heightInput.style.borderColor = '#ddd';
+        weightInput.style.borderColor = '#ddd';
+
+        // Kiểm tra chiều cao có nhập không
+        if (!heightInput.value || heightInput.value.trim() === '') {
+            e.preventDefault();
+            heightError.innerText = 'Vui lòng nhập chiều cao!';
+            heightError.style.display = 'block';
+            heightInput.focus();
+            heightInput.style.borderColor = '#dc3545';
+            return false;
+        }
+
+        if (!height || height < 100 || height > 250) {
+            e.preventDefault();
+            heightError.innerText = 'Vui lòng nhập chiều cao hợp lệ (từ 100 đến 250 cm).';
+            heightError.style.display = 'block';
+            heightInput.focus();
+            heightInput.style.borderColor = '#dc3545';
+            return false;
+        }
+
+        // Kiểm tra cân nặng có nhập không
+        if (!weightInput.value || weightInput.value.trim() === '') {
+            e.preventDefault();
+            weightError.innerText = 'Vui lòng nhập cân nặng!';
+            weightError.style.display = 'block';
+            weightInput.focus();
+            weightInput.style.borderColor = '#dc3545';
+            return false;
+        }
+
+        if (!weight || weight < 42 || weight > 200) { // Minimum weight for blood donation is often 42-45kg
+            e.preventDefault();
+            weightError.innerText = 'Vui lòng nhập cân nặng hợp lệ (từ 42 đến 200 kg).';
+            weightError.style.display = 'block';
+            weightInput.focus();
+            weightInput.style.borderColor = '#dc3545';
+            return false;
+        }
+    });
+</script>

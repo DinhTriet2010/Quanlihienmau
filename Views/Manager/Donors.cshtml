@@ -1,0 +1,146 @@
+@model dynamic
+
+@{
+    ViewData["Title"] = "Quản lý Người hiến máu";
+    Layout = "_LayoutManager";
+}
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2 class="mb-2" style="color: #003366;"><i class="bi bi-people me-2"></i>Quản lý Người hiến máu</h2>
+        <p class="text-muted">Xem và quản lý thông tin những người hiến máu trong hệ thống</p>
+    </div>
+</div>
+
+<!-- Bảng danh sách người hiến máu -->
+<div class="card">
+    <div class="card-body">
+        <table class="table table-hover align-middle" id="donorsTable">
+            <thead class="table-light">
+                <tr>
+                    <th><i class="bi bi-person" style="margin-right: 5px;"></i>Họ tên</th>
+                    <th><i class="bi bi-envelope" style="margin-right: 5px;"></i>Email</th>
+                    <th><i class="bi bi-telephone" style="margin-right: 5px;"></i>SĐT</th>
+                    <th><i class="bi bi-geo-alt" style="margin-right: 5px;"></i>Địa chỉ</th>
+                    <th><i class="bi bi-gender-ambiguous" style="margin-right: 5px;"></i>Giới tính</th>
+                    <th><i class="bi bi-droplet-half" style="margin-right: 5px;"></i>Nhóm máu</th>
+                    <th><i class="bi bi-heart" style="margin-right: 5px;"></i>Số lần hiến</th>
+                    <th><i class="bi bi-calendar-check" style="margin-right: 5px;"></i>Lần hiến cuối</th>
+                    <th><i class="bi bi-gear" style="margin-right: 5px;"></i>Hành động</th>
+                </tr>
+            </thead>
+            <tbody id="donorsTableBody">
+                <!-- Dữ liệu sẽ được tải bằng JavaScript -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    .table {
+        font-size: 0.95rem;
+    }
+    .btn-delete {
+        background-color: #EF4444;
+        color: white;
+        border: none;
+        padding: 0.35rem 0.65rem;
+        border-radius: 0.25rem;
+        cursor: pointer;
+    }
+    .btn-delete:hover {
+        background-color: #DC2626;
+    }
+    .card {
+        border: 1px solid #dcdcdc;
+        border-radius: 0.5rem;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+    .badge {
+        padding: 6px 10px;
+        border-radius: 20px;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        loadDonors();
+    });
+
+    // Hàm tải danh sách người hiến máu
+    function loadDonors() {
+        fetch('/Manager/GetDonorsList')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const tbody = document.getElementById('donorsTableBody');
+                    tbody.innerHTML = '';
+
+                    if (data.data.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="9" class="text-center text-muted py-4">Không có người hiến máu nào</td></tr>';
+                        return;
+                    }
+
+                    data.data.forEach(donor => {
+                        const row = `
+                            <tr>
+                                <td><strong>${donor.hoTen}</strong></td>
+                                <td>${donor.email}</td>
+                                <td>${donor.soDienThoai}</td>
+                                <td>${donor.diaChi}</td>
+                                <td>${donor.gioiTinh}</td>
+                                <td>${donor.nhomMau}</td>
+                                <td>${donor.soLanHien}</td>
+                                <td>${donor.lanHienCuoi}</td>
+                                <td>
+                                    <button class="btn-delete" onclick="deleteDonor('${donor.maNguoiHien}', '${donor.hoTen}')" title="Xóa người hiến máu">
+                                        <i class="bi bi-trash"></i> Xóa
+                                    </button>
+                                </td>
+                            </tr>
+                        `;
+                        tbody.innerHTML += row;
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('Error loading donors:', error);
+                alert('Lỗi khi tải danh sách người hiến máu');
+            });
+    }
+
+    // Xóa người hiến máu
+    function deleteDonor(maNguoiHien, hoTen) {
+        Swal.fire({
+            title: 'Xác nhận xóa?',
+            text: `Bạn có chắc chắn muốn xóa dữ liệu của người hiến máu "${hoTen}"?\nLưu ý: Việc này sẽ xóa toàn bộ tài khoản và lịch sử hiến máu của người này.`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc3545',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Đồng ý, xóa!',
+            cancelButtonText: 'Hủy bỏ'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                fetch('/Manager/DeleteDonor?id=' + maNguoiHien, {
+                    method: 'POST'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        Swal.fire('Đã xóa!', data.message, 'success');
+                        loadDonors();
+                    } else {
+                        Swal.fire('Lỗi!', data.message, 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    Swal.fire('Lỗi!', 'Lỗi khi xóa người hiến máu', 'error');
+                });
+            }
+        });
+    }
+</script>

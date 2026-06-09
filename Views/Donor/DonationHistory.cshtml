@@ -1,0 +1,342 @@
+@model IEnumerable<QuanLyHienMau.Models.Entities.LichSuHienMau>
+@using Microsoft.AspNetCore.Http
+
+@{
+    ViewData["Title"] = "Lịch sử hiến máu";
+    Layout = "_LayoutDonor";
+    // Lấy tên người dùng từ Session
+    var fullName = Context.Session.GetString("FullName") ?? "Người hiến máu";
+}
+
+<link rel="stylesheet" href="~/css/donor-dashboard.css" asp-append-version="true" />
+
+<div class="donor-container">
+    <!-- Sidebar -->
+    <div class="donor-sidebar">
+        <h2 class="px-3 mb-4">
+            <i class="bi bi-person-circle me-2"></i>Hồ sơ
+        </h2>
+        <a href="@Url.Action("Index", "Donor")" class="menu-item">
+            <i class="bi bi-graph-up"></i>Tổng quan
+        </a>
+        <a href="@Url.Action("DonationSchedule", "Donor")" class="menu-item">
+            <i class="bi bi-calendar"></i>Lịch hiến máu
+        </a>
+        <a href="@Url.Action("DonationHistory", "Donor")" class="menu-item active">
+            <i class="bi bi-clock-history"></i>Lịch sử
+        </a>
+        <a href="@Url.Action("Profile", "Donor")" class="menu-item">
+            <i class="bi bi-person"></i>Thông tin cá nhân
+        </a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="donor-content">
+        <h2 class="mb-4" style="color: #003366; font-weight: 700;">
+            <i class="bi bi-clock-history me-2"></i>Lịch sử tham gia hiến máu
+        </h2>
+
+        <div class="card shadow-sm border-0 rounded-3">
+            <div class="card-body p-0">
+            @if (Model != null && Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="px-4 py-3"><i class="bi bi-calendar-event me-2 text-primary"></i>Sự kiện</th>
+                                <th class="py-3"><i class="bi bi-geo-alt-fill me-2 text-danger"></i>Địa điểm</th>
+                                <th class="py-3"><i class="bi bi-calendar-date me-2 text-success"></i>Thời gian</th>
+                                <th class="py-3"><i class="bi bi-droplet-fill me-2 text-danger"></i>Nhóm máu</th>
+                                <th class="py-3"><i class="bi bi-moisture me-2 text-info"></i>Lượng máu</th>
+                                <th class="py-3"><i class="bi bi-shield-check me-2 text-success"></i>Điều kiện</th>
+                                <th class="px-4 py-3 text-center"><i class="bi bi-award-fill me-2 text-warning"></i>Chứng nhận</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                // 1. Lấy trạng thái an toàn
+                                bool isEligible = (item.luongMauHien.HasValue && item.luongMauHien > 0);
+                                
+                                // 2. Lấy thông tin sự kiện từ navigation property
+                                var suKien = item.SuKienHienMau;
+                                var tenSuKien = suKien?.tenSuKien ?? "Hiến máu tình nguyện";
+                                var diaDiem = suKien?.benhVienToChuc ?? "Chưa có thông tin";
+                                diaDiem = diaDiem.Replace("Trương Ương", "Trung Ương");
+
+                                // 3. Định dạng ngày và số lượng máu
+                                var ngayHienStr = String.Format("{0:dd/MM/yyyy}", item.ngayHien);
+                                var luongMauStr = Convert.ToString(item.luongMauHien);
+                                if (string.IsNullOrEmpty(luongMauStr)) luongMauStr = "0";
+
+                                <tr>
+                                    <td class="px-4 py-3 text-dark">
+                                        <i class="bi bi-bookmark-star-fill text-primary me-1 small"></i> <span>@tenSuKien</span>
+                                    </td>
+                                    <td class="py-3 text-dark">
+                                        <i class="bi bi-hospital text-danger me-1 small"></i> <span>@diaDiem</span>
+                                    </td>
+                                    <td class="py-3 text-dark">
+                                        <i class="bi bi-calendar-check text-success me-1 small"></i> <span>@(string.IsNullOrEmpty(ngayHienStr) ? "Chưa rõ" : ngayHienStr)</span>
+                                    </td>
+                                    <td class="py-3 text-dark">
+                                        <i class="bi bi-droplet-fill text-danger me-1 small"></i> <span>@(item.Donor?.nhomMau ?? "Chưa rõ")</span>
+                                    </td>
+                                    <td class="py-3 text-dark">
+                                        @if (item.luongMauHien == 0 || item.luongMauHien == null)
+                                        {
+                                            <i class="bi bi-moisture text-info me-1 small"></i> <span class="text-danger fw-bold">0 ml</span>
+                                            @if (!string.IsNullOrEmpty(item.ghichu))
+                                            {
+                                                <div class="text-danger mt-1" style="font-size: 0.8rem; max-width: 150px; white-space: normal;">(Lý do: @item.ghichu)</div>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <i class="bi bi-moisture text-info me-1 small"></i> <span>@luongMauStr ml</span>
+                                        }
+                                    </td>
+                                    <td class="py-3 text-dark">
+                                        @if (item.trangthai == 0)
+                                        {
+                                            <div>
+                                                <span class="text-danger fw-bold"><i class="bi bi-x-circle-fill me-1 small"></i> Không đủ ĐK</span>
+                                                <div class="text-muted mt-1" style="font-size: 0.8rem; max-width: 150px; white-space: normal;">
+                                                    @item.ghichu
+                                                </div>
+                                            </div>
+                                        }
+                                        else if (isEligible)
+                                        {
+                                            <span><i class="bi bi-check-circle text-success me-1 small"></i> Đủ điều kiện</span>
+                                        }
+                                        else
+                                        {
+                                            <span><i class="bi bi-hourglass-split text-warning me-1 small"></i> Đang chờ</span>
+                                        }
+                                    </td>
+                                    <td class="px-4 py-3 text-center">
+                                        @if (item.trangthai == 0)
+                                        {
+                                            <button class="btn btn-sm btn-secondary fw-bold disabled" style="cursor: not-allowed; opacity: 0.7;">
+                                                <i class="bi bi-lock-fill me-1"></i>Đã khóa
+                                            </button>
+                                        }
+                                        else if (isEligible)
+                                        {
+                                            var userInfo = item.Donor?.User;
+                                            var ngaySinhValue = userInfo?.ngaySinh ?? DateTime.MinValue;
+                                            var ngaySinhStr = (ngaySinhValue != DateTime.MinValue) ? ngaySinhValue.ToString("dd/MM/yyyy") : "Chưa cập nhật";
+                                            var cccdValue = string.IsNullOrWhiteSpace(item.Donor?.User?.cccd) ? "Chưa cập nhật" : item.Donor.User.cccd;
+                                            
+                                            // Extract day, month, year from donation date
+                                            var day = "01";
+                                            var month = "01";
+                                            var year = "2026";
+                                            
+                                            var ngayHienNonNull = item.ngayHien.HasValue ? item.ngayHien.Value : DateTime.Now;
+                                            day = ngayHienNonNull.Day.ToString("D2");
+                                            month = ngayHienNonNull.Month.ToString("D2");
+                                            year = ngayHienNonNull.Year.ToString();
+                                            <button class="btn btn-sm btn-outline-primary fw-bold" 
+                                                    onclick="showCertificate('@(fullName.Replace("'", "\\'"))', '@ngaySinhStr', '@ngayHienStr', '@luongMauStr', '@(diaDiem.Replace("'", "\\'"))', '@day', '@month', '@year', 'Ông/Bà:', '@(cccdValue.Replace("'", "\\'"))', '@item.maLichSu')">
+                                                <i class="bi bi-award-fill me-1 text-warning"></i>Xem giấy
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small">-</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5 text-muted">
+                    <i class="bi bi-inbox fs-1 d-block mb-3"></i>
+                    <p>Bạn chưa có lịch sử hiến máu nào.</p>
+                </div>
+            }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Giấy chứng nhận hiến máu -->
+<div id="certificateModal" style="display:none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1050; align-items: center; justify-content: center; backdrop-filter: blur(5px); padding: 20px; overflow-y: auto;">
+    <div class="modal-dialog" style="max-width: 800px; width: 95%; margin: auto; animation: scaleIn 0.3s ease-out; position: relative;">
+        <!-- Nút đóng -->
+        <button type="button" class="btn-close btn-close-white position-absolute" style="top: 15px; right: 25px; z-index: 10;" onclick="closeCertificate()" aria-label="Close"></button>
+
+        <!-- Nội dung giấy chứng nhận -->
+        <div class="modal-content" id="certificateContent" style="
+            border: 10px solid #c09553; 
+            padding: 40px; 
+            background-color: #fdfaef;
+            background-image: url('data:image/svg+xml,%3Csvg width=%22100%22 height=%22100%22 viewBox=%220 0 100 100%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cpath d=%22M23.25 100l76.75-76.75L100 0v100H23.25zM100 23.25L23.25 100H0v-23.25L76.75 0H100v23.25z%22 fill=%22%23eaddc7%22 fill-opacity=%220.1%22 fill-rule=%22evenodd%22/%3E%3C/svg%3E');
+            font-family: 'Times New Roman', serif;
+            position: relative;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+        ">
+            <!-- Header -->
+            <div class="text-center mb-2">
+                <h6 class="fw-bold mb-1" style="font-size: 1rem; letter-spacing: 1px; color: #d32f2f;">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</h6>
+                <h6 class="fw-bold" style="text-decoration: underline; font-size: 0.9rem; color: #d32f2f;">Độc lập - Tự do - Hạnh phúc</h6>
+                <div style="width: 100px; height: 2px; background: #c09553; margin: 10px auto;"></div>
+            </div>
+            
+            <!-- Title -->
+            <h1 class="text-center fw-bold" style="color: #d32f2f; font-size: 2.1rem; margin: 10px 0 25px; text-shadow: 1px 1px 2px rgba(0,0,0,0.1);">
+                GIẤY CHỨNG NHẬN
+                <span style="display: block; margin-top: 5px;">HIẾN MÁU TÌNH NGUYỆN</span>
+            </h1>
+            
+            <!-- Content -->
+            <div style="font-size: 1.15rem; line-height: 1.6; color: #333;">
+                <p class="text-center fw-bold" style="margin-bottom: 25px; color: #d32f2f;">
+                    Ban chỉ đạo vận động hiến máu tình nguyện TP. Đà Nẵng chứng nhận:
+                </p>
+                <p style="margin-bottom: 10px; text-indent: 2em;">
+                    <span id="certTitle" class="fw-bold" style="font-size: 1.2rem; color: #003366;"></span>
+                </p>
+                <p style="margin-bottom: 10px; text-indent: 2em;">
+                    <span style="color: #d32f2f; font-weight: bold;">Sinh ngày:</span> <strong id="certBirthDate" class="fw-bold" style="color: #003366;"></strong>
+                </p>
+                <p style="margin-bottom: 10px; text-indent: 2em;">
+                    <span style="color: #d32f2f; font-weight: bold;">Số CCCD:</span> <strong id="certCccd" class="fw-bold" style="color: #003366;"></strong>
+                </p>
+                <p style="margin-bottom: 10px; text-indent: 2em;">
+                    <span style="color: #d32f2f; font-weight: bold;">Địa chỉ:</span> <strong id="certAddress" class="fw-bold" style="color: #003366;">Đà Nẵng</strong>
+                </p>
+                <p style="margin-bottom: 10px; text-indent: 2em;">
+                    <span style="color: #d32f2f; font-weight: bold;">Tại cơ sở tiếp nhận máu:</span> <strong id="certLocation" class="fw-bold" style="color: #003366;"></strong>.
+                </p>
+                <p style="margin-bottom: 10px; text-indent: 2em;">
+                    <span style="color: #d32f2f; font-weight: bold;">Ngày hiến máu:</span> <strong id="certDateTime" class="fw-bold" style="color: #003366;"></strong>
+                </p>
+                <p style="margin-bottom: 10px; text-indent: 2em;">
+                    <span style="color: #d32f2f; font-weight: bold;">Lượng máu đã hiến:</span> <strong id="certAmount" class="fw-bold" style="color: #003366;"></strong>
+                </p>
+            </div>
+
+            <!-- Footer -->
+            <div style="margin-top: 40px;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+                    <!-- Mã số & Quyền lợi -->
+                    <div style="width: 45%; font-size: 0.8rem; color: #555; line-height: 1.6;">
+                        <p style="margin-bottom: 10px;"><span style="color: #d32f2f; font-weight: bold;">Số hiến máu:</span> <strong id="certNumber" style="color: #003366; font-size: 1rem;"></strong></p>
+                        <p class="fw-bold" style="border-top: 1px solid #ddd; padding-top: 10px; margin-top: 10px;">Ghi chú:</p>
+                        <p>Giấy chứng nhận có giá trị để được truyền máu miễn phí bằng số lượng máu đã hiến tại các cơ sở y tế công lập trên toàn quốc.</p>
+                    </div>
+
+                    <!-- Chữ ký -->
+                    <div class="text-center" style="width: 45%;">
+                        <p style="font-size: 1rem; margin-bottom: 10px;"><span style="color: #d32f2f;">Đà Nẵng, ngày</span> <strong id="certDay"></strong> <span style="color: #d32f2f;">tháng</span> <strong id="certMonth"></strong> <span style="color: #d32f2f;">năm</span> <strong id="certYear"></strong></p>
+                        <p style="font-weight: bold; margin-bottom: 60px; font-size: 1.1rem; color: #003366;">TRƯỞNG BAN CHỈ ĐẠO</p>
+                        <p style="font-weight: bold; font-style: italic; color: #333; font-size: 1.1rem;"><strong id="certDirector">Trương Đoàn Trung Quân</strong></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Con dấu -->
+            <div id="certSeal" style="
+                position: absolute; 
+                bottom: 60px; 
+                right: 15%; 
+                width: 120px; 
+                height: 120px; 
+                border: 4px solid #d32f2f; 
+                border-radius: 50%;
+                color: #d32f2f;
+                text-align: center;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                opacity: 0.8;
+                transform: rotate(-15deg);
+            ">
+                <i class="bi bi-star-fill" style="font-size: 1.5rem; line-height: 1;"></i>
+                <span style="font-weight: bold; font-size: 0.7rem; line-height: 1.2; margin-top: 5px;">BAN CHỈ ĐẠO VẬN ĐỘNG<br>HIẾN MÁU TÌNH NGUYỆN</span>
+                <span style="font-weight: bold; font-size: 0.8rem; margin-top: 5px;">TP. ĐÀ NẴNG</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    @@keyframes scaleIn {
+        from { transform: scale(0.95); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+    }
+    @@media (max-width: 767px) {
+        #certificateContent {
+            padding: 20px !important;
+        }
+        h1 {
+            font-size: 1.8rem !important;
+        }
+        #certSeal {
+            width: 90px !important;
+            height: 90px !important;
+            bottom: 50px !important;
+            right: 5% !important;
+        }
+    }
+</style>
+
+<script>
+    function showCertificate(name, birthDate, donationDate, amount, location, day, month, year, title, cccd, maLichSu) {
+        // Cập nhật thông tin
+        document.getElementById('certTitle').innerHTML = `<span style="color: #d32f2f;">${title}</span> ` + (name ? name.toUpperCase() : '');
+        document.getElementById('certBirthDate').textContent = birthDate && birthDate !== 'Chưa cập nhật' ? birthDate : 'Chưa cập nhật';
+        document.getElementById('certCccd').textContent = cccd && cccd !== 'Chưa cập nhật' ? cccd : 'Chưa cập nhật';
+        document.getElementById('certLocation').textContent = location || '';
+        document.getElementById('certDateTime').textContent = donationDate || '';
+        document.getElementById('certAmount').textContent = (amount || '0') + " ml";
+        document.getElementById('certNumber').textContent = maLichSu || 'N/A';
+        document.getElementById('certDay').textContent = day || '01';
+        document.getElementById('certMonth').textContent = month || '01';
+        document.getElementById('certYear').textContent = year || '2026';
+        document.getElementById('certDirector').textContent = "Trương Đoàn Trung Quân";
+        
+        document.getElementById('certificateModal').style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeCertificate() {
+        document.getElementById('certificateModal').style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
+
+    window.onclick = function(event) {
+        const modal = document.getElementById('certificateModal');
+        if (event.target == modal) {
+            closeCertificate();
+        }
+    }
+</script>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    @@keyframes scaleIn {
+        from { transform: scale(0.9); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+    }
+</style>
+
+    window.onclick = function(event) {
+        const modal = document.getElementById('certificateModal');
+        if (event.target == modal) {
+            closeCertificate();
+        }
+    }
+</script>

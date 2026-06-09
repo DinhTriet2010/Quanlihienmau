@@ -1,0 +1,223 @@
+@model List<QuanLyHienMau.Models.Entities.KhungThoiGian>
+
+@{
+    ViewData["Title"] = "Quản lý Khung Thời Gian";
+    var danhSachSuKien = ViewBag.DanhSachSuKien as List<QuanLyHienMau.Models.Entities.SuKienHienMau>;
+    var maSuKienDangChon = ViewBag.MaSuKienDangChon;
+}
+
+<div class="container-fluid mt-5">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h2 class="mb-4">
+                <i class="bi bi-calendar-check"></i> Quản lý Khung Thời Gian Hiến Máu
+            </h2>
+        </div>
+    </div>
+
+    <!-- Chọn Sự Kiện -->
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">
+                <i class="bi bi-funnel"></i> Chọn Sự Kiện
+            </h5>
+        </div>
+        <div class="card-body">
+            <form method="get" action="@Url.Action("TimeSlotManagement")" class="row g-3">
+                <div class="col-md-8">
+                    <label for="maSuKien" class="form-label">Sự Kiện Hiến Máu</label>
+                    <select id="maSuKien" name="maSuKien" class="form-select" onchange="this.form.submit()">
+                        <option value="">-- Chọn Sự Kiện --</option>
+                        @if (danhSachSuKien != null)
+                        {
+                            @foreach (var suKien in danhSachSuKien)
+                            {
+                                <option value="@suKien.maSuKien" selected="@(suKien.maSuKien == maSuKienDangChon)">
+                                    @suKien.tenSuKien - @suKien.benhVienToChuc
+                                    (@suKien.thoiGianBatDau?.ToString("dd/MM/yyyy") - @suKien.thoiGianKetThuc?.ToString("dd/MM/yyyy"))
+                                </option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label d-block">&nbsp;</label>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i> Xem Khung Thời Gian
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Danh Sách Khung Thời Gian -->
+    @if (!string.IsNullOrEmpty(maSuKienDangChon))
+    {
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-list-check"></i> Danh Sách Khung Thời Gian
+                </h5>
+            </div>
+            <div class="card-body">
+                @if (Model != null && Model.Count > 0)
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover table-bordered">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Mã Khung</th>
+                                    <th>Ngày Giờ Mở</th>
+                                    <th>Ngày Giờ Đóng</th>
+                                    <th>Số Người Tối Đa</th>
+                                    <th>Số Người Đã Đặt</th>
+                                    <th>Số Chỗ Còn</th>
+                                    <th>Trạng Thái</th>
+                                    <th>Hành Động</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var khung in Model)
+                                {
+                                    var soChoConLai = (khung.soNguoiToiDa ?? 0) - (khung.soNguoiDaDat ?? 0);
+                                    var hetCho = soChoConLai <= 0;
+                                    var trangThai = hetCho ? "Hết chỗ" : $"Còn {soChoConLai} chỗ";
+                                    var badgeClass = hetCho ? "bg-danger" : "bg-success";
+
+                                    <tr>
+                                        <td>
+                                            <strong>@khung.maKhungThoiGian</strong>
+                                        </td>
+                                        <td>
+                                            @khung.thoiGianMo?.ToString("dd/MM/yyyy HH:mm")
+                                        </td>
+                                        <td>
+                                            @khung.thoiGianDong?.ToString("dd/MM/yyyy HH:mm")
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge bg-info">@(khung.soNguoiToiDa ?? 0)</span>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge bg-warning text-dark">@(khung.soNguoiDaDat ?? 0)</span>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="@(hetCho ? "badge bg-danger" : "badge bg-success")">
+                                                @soChoConLai
+                                            </span>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge @badgeClass">
+                                                @trangThai
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <button type="button" class="btn btn-sm btn-primary" 
+                                                    data-bs-toggle="modal" 
+                                                    data-bs-target="#editModal"
+                                                    onclick="prepareEdit('@khung.maKhungThoiGian', @(khung.soNguoiDaDat ?? 0), @(khung.soNguoiToiDa ?? 0))">
+                                                <i class="bi bi-pencil"></i> Cập Nhật
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-info" role="alert">
+                        <i class="bi bi-info-circle"></i> Không có khung thời gian nào cho sự kiện này.
+                    </div>
+                }
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning" role="alert">
+            <i class="bi bi-exclamation-triangle"></i> Vui lòng chọn một sự kiện để xem khung thời gian.
+        </div>
+    }
+</div>
+
+<!-- Modal Cập Nhật Khung Thời Gian -->
+<div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="editModalLabel">
+                    <i class="bi bi-pencil-square"></i> Cập Nhật Khung Thời Gian
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Mã Khung Thời Gian</label>
+                    <input type="text" class="form-control" id="maKhungThoiGianDisplay" readonly>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Số Người Đã Đặt</label>
+                    <input type="number" class="form-control" id="soNguoiDaDat" min="0">
+                    <small class="text-muted" id="infoText"></small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle"></i> Đóng
+                </button>
+                <button type="button" class="btn btn-primary" onclick="updateTimeSlot()">
+                    <i class="bi bi-check-circle"></i> Cập Nhật
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let maKhungThoiGianCurrent = '';
+        let soNguoiToiDaCurrent = 0;
+
+        function prepareEdit(maKhungThoiGian, soNguoiDaDat, soNguoiToiDa) {
+            maKhungThoiGianCurrent = maKhungThoiGian;
+            soNguoiToiDaCurrent = soNguoiToiDa;
+            
+            document.getElementById('maKhungThoiGianDisplay').value = maKhungThoiGian;
+            document.getElementById('soNguoiDaDat').value = soNguoiDaDat;
+            document.getElementById('infoText').innerText = `Tối đa: ${soNguoiToiDa} người. Hiện tại: ${soNguoiDaDat} người.`;
+        }
+
+        function updateTimeSlot() {
+            const soNguoiDaDat = parseInt(document.getElementById('soNguoiDaDat').value);
+
+            if (isNaN(soNguoiDaDat) || soNguoiDaDat < 0) {
+                alert('Vui lòng nhập số người hợp lệ!');
+                return;
+            }
+
+            if (soNguoiDaDat > soNguoiToiDaCurrent) {
+                alert(`Số người đã đặt không được vượt quá ${soNguoiToiDaCurrent}!`);
+                return;
+            }
+
+            // Gửi AJAX request
+            $.post('@Url.Action("UpdateTimeSlot", "Donor")', 
+                {
+                    maKhungThoiGian: maKhungThoiGianCurrent,
+                    soNguoiDaDat: soNguoiDaDat
+                }, 
+                function(response) {
+                    if (response.success) {
+                        alert('Cập nhật thành công!');
+                        location.reload();
+                    } else {
+                        alert('Lỗi: ' + response.message);
+                    }
+                }
+            ).fail(function(error) {
+                alert('Lỗi khi cập nhật: ' + error.statusText);
+            });
+        }
+    </script>
+}

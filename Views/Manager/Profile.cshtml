@@ -1,0 +1,310 @@
+@model Manager
+
+@{
+    ViewData["Title"] = "Thông tin cá nhân - Hồ sơ Manager";
+    Layout = "_LayoutManager";
+}
+
+<link rel="stylesheet" href="~/css/donor-dashboard.css" asp-append-version="true" />
+
+<div class="donor-content" style="margin-left: 0; max-width: 100%;">
+    <h1 class="mb-4" style="font-size: 2rem; font-weight: 700; color: #003366;">
+        <i class="bi bi-person-vcard me-2"></i>Thông tin cá nhân
+    </h1>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        @if (Model != null && Model.User != null)
+        {
+            <form asp-action="UpdateProfile" method="post" class="profile-card" id="profileForm">
+                <div class="profile-header">
+                    <div class="profile-avatar">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+                    <div class="profile-info">
+                        <h2>@Model.User.hoTen</h2>
+                        <p><i class="bi bi-envelope me-2"></i>@Model.User.tenDangNhap</p>
+                        <p><i class="bi bi-telephone me-2"></i>@Model.User.soDienThoai</p>
+                    </div>
+                </div>
+
+                <div class="profile-fields">
+                    <div class="field-group">
+                        <label><i class="bi bi-person-badge me-2 text-primary"></i>Họ và tên</label>
+                        <div class="field-value view-mode">@Model.User.hoTen</div>
+                        <div class="field-value edit-mode" style="display:none;">
+                            <input type="text" name="hoTen" class="form-control" value="@Model.User.hoTen" required />
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label><i class="bi bi-envelope me-2" style="color: #6f42c1;"></i>Email</label>
+                        <div class="field-value view-mode">@Model.User.tenDangNhap</div>
+                        <div class="field-value edit-mode" style="display:none;">
+                            <input type="email" name="email" class="form-control" value="@Model.User.tenDangNhap" required />
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label><i class="bi bi-card-text me-2 text-secondary"></i>CCCD/CMND</label>
+                        <div class="field-value view-mode">@Model.User.cccd</div>
+                        <div class="field-value edit-mode" style="display:none;">
+                            <input type="text" name="cccd" class="form-control" value="@Model.User.cccd" required maxlength="12" />
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label><i class="bi bi-calendar-date me-2 text-success"></i>Ngày sinh</label>
+                        <div class="field-value view-mode">@Model.User.ngaySinh.ToString("dd/MM/yyyy")</div>
+                        <div class="field-value edit-mode" style="display:none;">
+                            <input type="date" name="ngaySinh" class="form-control" value="@Model.User.ngaySinh.ToString("yyyy-MM-dd")" required />
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label><i class="bi bi-gender-ambiguous me-2 text-info"></i>Giới tính</label>
+                        <div class="field-value view-mode">@(Model.User.gioiTinh ? "Nam" : "Nữ")</div>
+                        <div class="field-value edit-mode" style="display:none;">
+                            <select name="gioiTinh" class="form-select">
+                                <option value="true" selected="@(Model.User.gioiTinh)">Nam</option>
+                                <option value="false" selected="@(!Model.User.gioiTinh)">Nữ</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label><i class="bi bi-telephone me-2 text-warning"></i>Số điện thoại</label>
+                        <div class="field-value view-mode">@Model.User.soDienThoai</div>
+                        <div class="field-value edit-mode" style="display:none;">
+                            <input type="tel" name="soDienThoai" class="form-control" value="@Model.User.soDienThoai" required />
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label><i class="bi bi-geo-alt me-2 text-danger"></i>Địa chỉ</label>
+                        <div class="field-value view-mode">@(Model.User.diaChi ?? "Chưa cập nhật")</div>
+                        <div class="field-value edit-mode" style="display:none;">
+                            <input type="text" name="diaChi" class="form-control" value="@Model.User.diaChi" placeholder="Nhập địa chỉ của bạn" />
+                        </div>
+                    </div>
+
+                    <div class="field-group edit-mode" style="display:none;">
+                        <label><i class="bi bi-shield-lock me-2 text-muted"></i>Mật khẩu hiện tại</label>
+                        <div class="field-value">
+                            <div class="input-group">
+                                <input type="password" id="matKhauHienTai" name="matKhauHienTai" class="form-control" placeholder="Để trống nếu không đổi">
+                                <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('matKhauHienTai', 'toggleCurrentIcon')">
+                                    <i class="bi bi-eye" id="toggleCurrentIcon"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="field-group edit-mode" style="display:none;">
+                        <label><i class="bi bi-shield-check me-2 text-muted"></i>Mật khẩu mới</label>
+                        <div class="field-value">
+                            <div class="input-group">
+                                <input type="password" id="matKhauMoi" name="matKhauMoi" class="form-control" placeholder="Nhập mật khẩu mới">
+                                <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('matKhauMoi', 'toggleNewIcon')">
+                                    <i class="bi bi-eye" id="toggleNewIcon"></i>
+                                </button>
+                            </div>
+                            <small class="text-muted d-block mt-1" style="font-size: 0.8rem;"><i class="bi bi-info-circle me-1"></i>Tối thiểu 6 ký tự, 1 số, 1 chữ</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="editBtnContainer" style="margin-top: 30px; padding-top: 30px; border-top: 1px solid #dee2e6;">
+                    <div style="display: flex; gap: 10px;">
+                        <button type="button" class="edit-btn" onclick="enableEdit()">
+                            <i class="bi bi-pencil me-2"></i>Chỉnh sửa
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="saveBtnContainer" style="margin-top: 30px; padding-top: 30px; border-top: 1px solid #dee2e6; display: none; text-align: right;">
+                    <button type="button" class="btn btn-secondary me-2" onclick="cancelEdit()">
+                        <i class="bi bi-x-circle me-2"></i>Hủy
+                    </button>
+                    <button type="submit" class="btn btn-primary" style="background-color: #003366; border-color: #003366;">
+                        <i class="bi bi-save me-2"></i>Lưu thay đổi
+                    </button>
+                </div>
+            </form>
+        }
+        else
+        {
+            <div style="text-align: center; padding: 40px; color: #6c757d;">
+                <p>Không tìm thấy thông tin hồ sơ</p>
+            </div>
+        }
+    </div>
+
+<style>
+    .profile-card {
+        background: white;
+        border-radius: 12px;
+        padding: 30px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        margin-bottom: 30px;
+    }
+
+    .profile-header {
+        display: flex;
+        align-items: center;
+        gap: 25px;
+        margin-bottom: 30px;
+        padding-bottom: 25px;
+        border-bottom: 2px solid #f0f0f0;
+    }
+
+    .profile-avatar {
+        width: 100px;
+        height: 100px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 48px;
+        color: white;
+    }
+
+    .profile-info h2 {
+        margin: 0;
+        color: #003366;
+        font-weight: 700;
+    }
+
+    .profile-info p {
+        margin: 8px 0 0 0;
+        color: #666;
+        font-size: 14px;
+    }
+
+    .profile-fields {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        margin-bottom: 20px;
+    }
+
+    .field-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #333;
+        font-size: 14px;
+    }
+
+    .field-value {
+        font-size: 16px;
+        color: #555;
+    }
+
+    .field-value.view-mode {
+        padding: 10px 15px;
+        background: #f8f9fa;
+        border-radius: 6px;
+        border: 1px solid #e9ecef;
+        min-height: 45px;
+        display: flex;
+        align-items: center;
+    }
+
+    .edit-mode input,
+    .edit-mode select {
+        border: 1px solid #ddd;
+        padding: 10px;
+        border-radius: 6px;
+        font-size: 14px;
+    }
+
+    .edit-btn {
+        background-color: #0056b3;
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: background-color 0.3s;
+    }
+
+    .edit-btn:hover {
+        background-color: #003d82;
+        color: white;
+        text-decoration: none;
+    }
+
+    @@media (max-width: 992px) {
+        .profile-fields {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .profile-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .profile-fields {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<script>
+    function enableEdit() {
+        document.querySelectorAll('.view-mode').forEach(el => el.style.display = 'none');
+        document.querySelectorAll('.edit-mode').forEach(el => el.style.display = 'block');
+        
+        document.getElementById('editBtnContainer').style.display = 'none';
+        document.getElementById('saveBtnContainer').style.display = 'block';
+    }
+
+    function cancelEdit() {
+        document.querySelectorAll('.view-mode').forEach(el => el.style.display = 'block');
+        document.querySelectorAll('.edit-mode').forEach(el => el.style.display = 'none');
+        
+        document.getElementById('editBtnContainer').style.display = 'block';
+        document.getElementById('saveBtnContainer').style.display = 'none';
+    }
+
+    function togglePassword(inputId, iconId) {
+        const passwordInput = document.getElementById(inputId);
+        const toggleIcon = document.getElementById(iconId);
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            toggleIcon.classList.replace('bi-eye', 'bi-eye-slash');
+        } else {
+            passwordInput.type = 'password';
+            toggleIcon.classList.replace('bi-eye-slash', 'bi-eye');
+        }
+    }
+    
+    // Tự động mở form chỉnh sửa nếu có lỗi (ví dụ: đổi mật khẩu sai)
+    document.addEventListener('DOMContentLoaded', function() {
+        @if (TempData["ErrorMessage"] != null) {
+            <text>enableEdit();</text>
+        }
+    });
+</script>

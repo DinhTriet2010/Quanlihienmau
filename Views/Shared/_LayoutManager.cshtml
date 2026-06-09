@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HCA Hiến máu - ASP.NET Core MVC</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/donor-dashboard.css" asp-append-version="true" />
+    <style>
+        .manager-header-user {
+            margin-left: auto;
+            margin-right: 0;
+            position: relative;
+            top: auto;
+            right: auto;
+            z-index: auto;
+        }
+        .body-wrapper {
+            position: relative;
+        }
+        .sidebar-item {
+            color: #4b5563; /* Màu xám đen trầm cho trạng thái chờ */
+            background-color: transparent;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            font-weight: 500;
+            border-left: 4px solid transparent;
+            transition: all 0.3s ease;
+        }
+        .sidebar-item:hover {
+            background-color: #f9fafb;
+        }
+        .sidebar-item.active {
+            background-color: #f3f4f6; /* Khối nền màu xám nhạt */
+            border-left: 4px solid #0d6efd; /* Thanh dọc màu xanh dương đậm */
+            color: #0d6efd; /* Màu chữ xanh dương đậm */
+            font-weight: 600;
+        }
+        .sidebar-item i {
+            color: #6b7280; /* Màu icon xám đen trầm */
+            transition: all 0.3s ease;
+        }
+        .sidebar-item.active i {
+            color: #0d6efd; /* Icon màu xanh dương đậm */
+        }
+        .content-area {
+            background-color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+    <div class="body-wrapper d-flex" style="min-height: 100vh;">
+        <!-- Sidebar Menu -->
+        <nav class="sidebar" style="width: 260px; background-color: #f8f9fa; border-right: 1px solid #dee2e6; padding: 86px 0 20px 0;">
+            <div class="sidebar-header px-4 mb-4">
+                    <div style="height: 2px; background-color: #e5e7eb; margin-bottom: 15px; border-radius: 2px;"></div>
+                <h2 class="fw-bold" style="color: #003366; margin: 0; font-size: 1.5rem;">
+                    <i class="bi bi-person-circle me-2"></i>Hồ sơ
+                </h2>
+            </div>
+
+            @{
+                var controller = ViewContext.RouteData.Values["Controller"]?.ToString();
+                var action = ViewContext.RouteData.Values["Action"]?.ToString();
+            }
+
+            <div class="sidebar-menu">
+                <a href="@Url.Action("Index", "Manager")" class="sidebar-item d-flex align-items-center px-3 py-3 @(controller == "Manager" && action == "Index" ? "active" : "")" style="text-decoration: none;">
+                    <i class="bi bi-graph-up me-3" style="font-size: 1.1rem;"></i>
+                    <span class="fw-500">Tổng quan</span>
+                </a>
+
+                <a href="@Url.Action("Doctors", "Manager")" class="sidebar-item d-flex align-items-center px-3 py-3 @(controller == "Manager" && action == "Doctors" ? "active" : "")" style="text-decoration: none;">
+                    <i class="bi bi-person-fill me-3" style="font-size: 1.1rem;"></i>
+                    <span class="fw-500">Quản lí Bác sĩ</span>
+                </a>
+
+                <a href="@Url.Action("Donors", "Manager")" class="sidebar-item d-flex align-items-center px-3 py-3 @(controller == "Manager" && action == "Donors" ? "active" : "")" style="text-decoration: none;">
+                    <i class="bi bi-heart-fill me-3" style="font-size: 1.1rem;"></i>
+                    <span class="fw-500">Quản lí Người hiến máu</span>
+                </a>
+
+                <a href="@Url.Action("Report", "Manager")" class="sidebar-item d-flex align-items-center px-3 py-3 @(controller == "Manager" && action == "Report" ? "active" : "")" style="text-decoration: none;">
+                    <i class="bi bi-file-text me-3" style="font-size: 1.1rem;"></i>
+                    <span class="fw-500">Báo cáo</span>
+                </a>
+
+                <a href="@Url.Action("Profile", "Manager")" class="sidebar-item d-flex align-items-center px-3 py-3 @(controller == "Manager" && action == "Profile" ? "active" : "")" style="text-decoration: none;">
+                    <i class="bi bi-person me-3" style="font-size: 1.1rem;"></i>
+                    <span class="fw-500">Thông tin cá nhân</span>
+                </a>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="flex-grow-1 d-flex flex-column">
+            <!-- Top Bar with User Info -->
+            <div class="top-bar px-4 py-3 border-bottom" style="background-color: white; display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; flex-direction: column; gap: 5px;">
+                    <span style="color: #003366; font-size: 1.35rem; font-weight: 500;">
+                        @{
+                            var fullName = Context.Session.GetString("FullName");
+                        }
+                        @if (!string.IsNullOrEmpty(fullName))
+                        {
+                            <text>Xin chào, <strong>@fullName</strong> 👋</text>
+                        }
+                    </span>
+                </div>
+                <div class="d-flex align-items-center" style="gap: 10px;">
+                    <div class="dropdown">
+                        <button class="btn btn-outline-dark text-decoration-none fw-bold" style="font-size: 0.95rem; border: 1px solid #003366; color: #003366; display: flex; align-items: center; gap: 8px;" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-person-circle" style="font-size: 1.1rem;"></i>
+                            <span>@(fullName ?? "Người dùng")</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="@Url.Action("Profile", "Manager")">
+                                <i class="bi bi-person me-2"></i>Thông tin cá nhân
+                            </a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="@Url.Action("Logout", "Account")">
+                                <i class="bi bi-box-arrow-right me-2"></i>Đăng xuất
+                            </a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content Area -->
+            <div class="content-area flex-grow-1 p-4">
+                @RenderBody()
+            </div>
+
+            <footer class="border-top footer text-muted bg-light mt-4 w-100">
+                <div class="container py-3">
+                    &copy; 2026 - HCA Hiến máu
+                </div>
+            </footer>
+        </div>
+
+        <div class="floating-menu position-fixed top-50 end-0 translate-middle-y me-2 p-2 rounded-circle bg-white shadow" style="z-index: 1000;">
+            <i class="bi bi-droplet text-primary fs-5"></i>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

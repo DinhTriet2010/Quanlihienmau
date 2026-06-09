@@ -1,0 +1,269 @@
+@model DoctorDashboardViewModel
+
+@using QuanLyHienMau.Models.Entities
+@using QuanLyHienMau.Models
+
+@{
+    ViewData["Title"] = "Cổng Nhân viên Y tế - Bác sĩ";
+    Layout = "_LayoutDoctor";
+}
+
+<link rel="stylesheet" href="~/css/doctor-dashboard.css" asp-append-version="true" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+<style>
+    .events-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+        gap: 25px;
+    }
+    
+    .doctor-event-card {
+        background-color: #ffffff;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.05);
+        display: flex;
+        flex-direction: column;
+        cursor: pointer;
+        position: relative;
+        border: 2px solid transparent;
+        text-decoration: none;
+        min-height: 320px;
+        width: 100%;
+        transition: transform 0.3s ease, border-color 0.3s ease;
+    }
+    
+    .doctor-event-card:hover {
+        transform: translateY(-8px);
+        background-color: #ffffff !important;
+        border-color: #dc3545;
+    }
+    
+    .event-pattern-icon {
+        position: absolute;
+        bottom: -25px;
+        right: -15px;
+        font-size: 150px;
+        color: #003366;
+        opacity: 0.03;
+        z-index: 0;
+        transform: rotate(-15deg);
+        pointer-events: none;
+    }
+    
+    .doctor-event-header {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        padding: 8px 25px;
+        position: relative;
+        border-bottom: 1px solid rgba(0,0,0,0.05);
+        z-index: 1;
+    }
+    .doctor-event-name {
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    
+    .doctor-event-body {
+        padding: 25px;
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .doctor-event-name {
+        color: #1a1a1a;
+        font-size: 1.2rem;
+        font-weight: normal;
+        margin: 0;
+        line-height: 1.4;
+        transition: color 0.3s ease;
+    }
+    
+    .doctor-event-card:hover .doctor-event-name {
+        color: #dc3545;
+    }
+    
+    .doctor-event-detail {
+        color: #495057;
+        font-size: 0.95rem;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: flex-start;
+    }
+    
+    .doctor-event-detail-icon {
+        background: rgba(220, 53, 69, 0.1);
+        color: #dc3545;
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 15px;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+    
+    .doctor-event-footer {
+        margin-top: auto;
+        padding-top: 20px;
+        border-top: 1px dashed #dee2e6;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .doctor-event-registered {
+        color: #000000;
+        font-weight: 700;
+        font-size: 1.1rem;
+        display: flex;
+        align-items: center;
+    }
+
+    .doctor-event-action {
+        color: #dc3545;
+        font-weight: 600;
+        font-size: 0.95rem;
+        display: flex;
+        align-items: center;
+    }
+
+    .doctor-event-action i {
+        margin-left: 6px;
+    }
+    
+    .no-events-container {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 60px 30px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .no-events-icon {
+        font-size: 4rem;
+        color: #ccc;
+        margin-bottom: 20px;
+    }
+    
+    .no-events-container h3 {
+        color: #6c757d;
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+    
+    .no-events-container p {
+        color: #adb5bd;
+        font-size: 1rem;
+    }
+</style>
+
+<!-- Page Header -->
+<div style="margin-bottom: 35px;">
+    <h1 style="font-size: 2rem; font-weight: 700; color: #003366; margin: 0 0 8px 0;">
+        <i class="bi bi-building me-3" style="color: #DC2626;"></i>Cổng Nhân viên Y tế
+    </h1>
+    <p style="color: #6c757d; margin: 0; font-size: 1rem;">
+        <i class="bi bi-info-circle me-2"></i>Vui lòng chọn một sự kiện để bắt đầu phiên làm việc
+    </p>
+</div>
+
+<!-- Events Grid -->
+<div class="events-grid">
+    @if (Model?.UpcomingEvents != null && Model.UpcomingEvents.Count > 0)
+    {
+        @foreach (var eventItem in Model.UpcomingEvents)
+        {
+            var evt = eventItem.Event as SuKienHienMau;
+            var registrations = eventItem.Registrations;
+            var accepted = eventItem.Accepted;
+            var status = eventItem.Status as string;
+
+            <a href="@Url.Action("EventDetails", "Doctor", new { id = evt.maSuKien })" class="doctor-event-card">
+                <!-- Các họa tiết trang trí nền trắng -->
+                <i class="bi bi-heart-pulse-fill event-pattern-icon"></i>
+
+                <div class="doctor-event-header">
+                </div>
+
+                <div class="doctor-event-body">
+                    <!-- Event Name with Icon -->
+                    <div class="doctor-event-detail">
+                        <div class="doctor-event-detail-icon">
+                            <i class="bi bi-clipboard2-pulse-fill"></i>
+                        </div>
+                        <div>
+                            <div style="font-size: 0.8rem; color: #888; margin-bottom: 3px;">Tên sự kiện</div>
+                            <h3 class="doctor-event-name" style="font-size: 1.1rem; font-weight: 600; color: #333;">@(evt?.tenSuKien)</h3>
+                        </div>
+                    </div>
+                    <!-- Date and Time -->
+                    <div class="doctor-event-detail">
+                        <div class="doctor-event-detail-icon">
+                            <i class="bi bi-calendar3"></i>
+                        </div>
+                        <div>
+                            <div style="font-size: 0.8rem; color: #888; margin-bottom: 3px;">Thời gian</div>
+                            <span style="font-weight: 600; color: #333;">@(evt?.thoiGianBatDau?.ToString("dd/MM/yyyy")) - @(evt?.thoiGianKetThuc?.ToString("dd/MM/yyyy"))</span>
+                        </div>
+                    </div>
+
+                    <!-- Location -->
+                    <div class="doctor-event-detail">
+                        <div class="doctor-event-detail-icon">
+                            <i class="bi bi-geo-alt-fill"></i>
+                        </div>
+                        <div>
+                            <div style="font-size: 0.8rem; color: #888; margin-bottom: 3px;">Địa điểm</div>
+                            <span style="font-weight: 600; color: #333;">@(evt?.benhVienToChuc)</span>
+                        </div>
+                    </div>
+
+                    <!-- Status -->
+                    <div class="doctor-event-detail">
+                        <div class="doctor-event-detail-icon">
+                            <i class="bi bi-activity"></i>
+                        </div>
+                        <div>
+                            <div style="font-size: 0.8rem; color: #888; margin-bottom: 3px;">Trạng thái</div>
+                            <span style="font-weight: 600; color: #333;">@status</span>
+                        </div>
+                    </div>
+
+                    <!-- Acceptance Progress -->
+                    <div class="doctor-event-footer">
+                        <div class="doctor-event-registered">
+                            <div class="doctor-event-detail-icon" style="width: 32px; height: 32px; margin-right: 10px; font-size: 1rem;">
+                                <i class="bi bi-clipboard-check"></i>
+                            </div>
+                            <span style="font-weight: normal; color: #6c757d; font-size: 0.95rem;">Tiến độ tiếp nhận @(accepted.ToString())/@(registrations.ToString())</span>
+                        </div>
+                        <div class="doctor-event-action">
+                            Vào sự kiện <i class="bi bi-arrow-right"></i>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        }
+    }
+    else
+    {
+        <div class="no-events-container">
+            <div class="no-events-icon">
+                <i class="bi bi-calendar-x"></i>
+            </div>
+            <h3>Không có sự kiện đang diễn ra</h3>
+            <p>Hiện tại không có sự kiện nào đang diễn ra.</p>
+        </div>
+    }
+</div>

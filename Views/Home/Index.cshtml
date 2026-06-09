@@ -1,0 +1,812 @@
+﻿﻿﻿﻿﻿﻿@{
+    ViewData["Title"] = "Trang chủ";
+}
+
+<div class="hero-section text-white position-relative" style="height: 350px; overflow: hidden; background-color: #800000; margin: 0; padding: 0;">
+    
+    <img src="~/images/logo1-byt.jpg" 
+         alt="Background" 
+         style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; object-position: bottom; z-index: 0;" />
+
+    <div class="position-absolute top-0 start-0 w-100 h-100" 
+         style="background: linear-gradient(135deg, rgba(160, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.4) 100%); z-index: 1;">
+    </div>
+
+    <div class="container position-relative h-100" style="z-index: 2;">
+        <div class="row align-items-center h-100 w-100">
+            <div class="col-md-8">
+                <div class="hero-content ps-5" style="height: 250px; display: flex; flex-direction: column; justify-content: center;">
+                    <div id="heroSwitcher" style="transition: opacity 0.6s ease-in-out; opacity: 1;">
+                        <h2 class="text-uppercase fw-bold m-0" style="font-size: 1.8rem; color: #ffffff; text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">
+                            TP.DN CẦN KHẨN
+                        </h2>
+                        <div class="mb-2 fs-5 fw-bold" style="color: #f9c11c;">Nhóm máu hiếm (Rh-) +</div>
+                        <div class="blood-unit-count mb-2" style="font-size: 4rem; font-weight: 800; line-height: 1;">
+                            <span style="color: #f9c11c;">2.000</span> <span class="fs-4" style="color: #f9c11c;">ĐƠN VỊ MÁU</span>
+                        </div>
+                        <p class="mb-0 fw-bold" style="color: #ffffff;">Phục vụ nhu cầu truyền máu liên tục của người bệnh.</p>
+                    </div>
+                </div>
+            </div> 
+            <div class="col-md-4"></div>
+        </div> 
+    </div> 
+</div> 
+
+<div class="search-form-container container position-relative z-2" style="margin-top: -30px;">
+    <div class="row justify-content-center">
+        <div class="col-md-9 col-lg-8">
+            <div class="card shadow-sm border-0" style="border-radius: 10px; overflow: hidden;">
+                <div class="card-body p-4 bg-white">
+                    <form id="searchEventForm">
+                        <div class="row align-items-center">
+                            <div class="col-md-8 mb-3 mb-md-0">
+                                <h6 class="fw-bold mb-3 text-dark">Bạn cần đặt lịch vào thời gian nào?</h6>
+                                <div class="input-group shadow-sm" style="border-radius: 10px;">
+                                    <span class="input-group-text bg-white border-end-0" style="border-color: #888; border-top-left-radius: 10px; border-bottom-left-radius: 10px; padding-left: 15px;" title="Từ ngày">
+                                        <i class="bi bi-calendar"></i>
+                                    </span>
+                                    <input type="date" name="tuNgay" class="form-control border-start-0" style="border-color: #888;" title="Từ ngày">
+                                    <span class="input-group-text bg-light border-start-0 border-end-0 px-3" style="border-color: #888;">-</span>
+                                    <input type="date" name="denNgay" class="form-control" style="border-color: #888; border-top-right-radius: 10px; border-bottom-right-radius: 10px; padding-right: 15px;" title="Đến ngày">
+                                </div>
+                            </div>
+                            <div class="col-md-4 pt-4 mt-2">
+                                <button type="submit" class="btn btn-primary w-100 py-3" style="border-radius: 10px; background-color: #fd3f3f; border-color: #660000; font-weight: 500;">
+                                    <i class="bi bi-search me-1"></i> Tìm kiếm
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal hiển thị kết quả tìm kiếm (Trang nhỏ hiển thị nổi) -->
+<div class="modal fade" id="searchResultModal" tabindex="-1" aria-labelledby="searchResultModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content" style="border-radius: 12px; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+            <div class="modal-header bg-light" style="border-bottom: 2px solid #fd3f3f;">
+                <h5 class="modal-title fw-bold" id="searchResultModalLabel" style="color: #003366;">
+                    <i class="bi bi-info-circle-fill me-2"></i>Kết quả tìm kiếm sự kiện
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4" style="background-color: #f8f9fa;">
+                <div class="text-dark mb-4 border-bottom pb-3">
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <strong><i class="bi bi-calendar-range me-2 text-danger"></i>Thời gian:</strong>
+                            <div class="input-group mt-2 shadow-sm" style="border-radius: 8px;">
+                                <input type="date" id="modalTuNgay" class="form-control" style="border-color: #888; border-top-left-radius: 8px; border-bottom-left-radius: 8px;" title="Từ ngày">
+                                <span class="input-group-text bg-light border-start-0 border-end-0 px-3" style="border-color: #888;">-</span>
+                                <input type="date" id="modalDenNgay" class="form-control" style="border-color: #888;" title="Đến ngày">
+                                <button type="button" class="btn btn-primary px-4" onclick="performModalSearch()" title="Tìm kiếm lại" style="background-color: #fd3f3f; border-color: #fd3f3f; border-top-right-radius: 8px; border-bottom-right-radius: 8px;">
+                                    <i class="bi bi-search me-1"></i> Tìm kiếm
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row align-items-center">
+                        <div class="col-sm-8 mb-2 mb-sm-0">
+                            <strong><i class="bi bi-hospital me-2 text-danger"></i>ĐVTC:</strong> 
+                            <span class="ms-1">Bệnh Viện Trung Ương Đà Nẵng</span>
+                        </div>
+                        <div class="col-sm-4 text-sm-end">
+                            <strong><i class="bi bi-list-ol me-2 text-danger"></i>Số kết quả:</strong> 
+                            <span id="searchResultCount" class="text-danger fw-bold ms-1 fs-5">0</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row g-4" id="eventList">
+                    <!-- Event items will be appended here via JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container content-section py-5 mt-3">
+    <div class="row row-cols-1 row-cols-md-2 rounded overflow-hidden shadow-sm" style="min-height: 530px;">
+        
+        <div class="col d-flex flex-column justify-content-center text-center p-5 position-relative" 
+             style="background-image: url('/images/logo2-byt.png'); 
+                    background-size: cover; 
+                    background-position: center; 
+                    background-repeat: no-repeat;">
+            
+            <div class="position-absolute top-0 start-0 w-100 h-100" 
+                 style="background-color: rgba(0, 0, 0, 0.5); z-index: 1;">
+            </div>
+
+            <div class="content-left position-relative" style="z-index: 2;">
+                <h2 class="fw-bold mb-4 text-white" style="text-shadow: 1px 1px 3px rgba(0,0,0,0.8);">Quyền lợi người hiến máu</h2>
+            </div>
+        </div>
+
+        <div class="col d-flex align-items-center bg-danger p-0 position-relative">
+            <div id="benefitCarousel" class="carousel slide w-100" data-bs-ride="carousel">
+                <div class="carousel-inner">
+                    
+                    <div class="carousel-item active">
+                        <div class="px-5 text-center text-white">
+                            <h3 class="fw-bold mb-4 pb-2 border-bottom border-warning d-inline-block">
+                                Được bồi dưỡng trực tiếp
+                            </h3>
+                            <ul class="list-unstyled fs-6 lh-lg mt-3 text-start d-inline-block">
+                                <li>- Ăn nhẹ, nước uống tại chỗ: tương đương 30.000đ.</li>
+                                <li>- Hỗ trợ chi phí đi lại (tiền mặt): 150.000đ.</li>
+                                <li class="fw-bold text-warning">- Nhận phần quà tặng giá trị tương đương:</li>
+                                <li class="ms-4">100.000đ khi hiến máu 250ml</li>
+                                <li class="ms-4">150.000đ khi hiến máu 350ml</li>
+                                <li class="ms-4">180.000đ khi hiến máu 450ml</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="carousel-item">
+                        <div class="px-5 text-center text-white">
+                            <h3 class="fw-bold mb-4 pb-2 border-bottom border-warning d-inline-block">
+                                Được cấp Giấy chứng nhận
+                            </h3>
+                            <ul class="list-unstyled fs-6 lh-lg mt-3 text-start d-inline-block">
+                                <li>1. Được trao sau mỗi lần hiến máu tình nguyện.</li>
+                                <li>2. Có giá trị truyền máu miễn phí bằng số lượng đã hiến tại cơ sở y tế công lập.</li>
+                                <li>3. Cần xuất trình giấy để làm cơ sở thực hiện truyền máu miễn phí.</li>
+                                <li>4. Cơ sở y tế có trách nhiệm xác nhận số lượng máu vào giấy.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="carousel-item">
+                        <div class="px-5 text-center text-white">
+                            <h3 class="fw-bold mb-4 pb-2 border-bottom border-warning d-inline-block">
+                                Được tư vấn về sức khỏe
+                            </h3>
+                            <ul class="list-unstyled fs-6 lh-lg mt-3 text-start d-inline-block">
+                                <li>- Giải thích quy trình và các tai biến có thể xảy ra.</li>
+                                <li>- Cung cấp thông tin về các bệnh lây qua đường truyền máu.</li>
+                                <li>- Xét nghiệm sàng lọc HIV, Viêm gan B, C, Giang mai...</li>
+                                <li>- Tư vấn hướng dẫn chăm sóc sức khỏe sau hiến máu.</li>
+                                <li>- Bảo mật tuyệt đối kết quả khám và xét nghiệm.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="carousel-control-prev" type="button" data-bs-target="#benefitCarousel" data-bs-slide="prev" style="width: 10%;">
+                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Previous</span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#benefitCarousel" data-bs-slide="next" style="width: 10%;">
+                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Next</span>
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+                
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const switcher = document.getElementById("heroSwitcher");
+        
+        const content1 = `
+            <h2 class="text-uppercase fw-bold m-0" style="font-size: 1.8rem; color: #ffffff; text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">TP.DN CẦN KHẨN</h2>
+            <div class="mb-2 fs-5 fw-bold" style="color: #f9c11c;">Nhóm máu hiếm (Rh-) +</div>
+            <div class="blood-unit-count mb-2" style="font-size: 4rem; font-weight: 800; line-height: 1;">
+                <span style="color: #f9c11c;">2.000</span> <span class="fs-4" style="color: #f9c11c;">ĐƠN VỊ MÁU</span>
+            </div>
+            <p class="mb-0 fw-bold" style="color: #ffffff;">Phục vụ nhu cầu truyền máu liên tục của người bệnh.</p>
+        `;
+
+        const content2 = `
+            <h2 class="fw-bold m-0" style="font-size: 2rem; color: #ffffff; text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">Tham gia hiến máu KHẨN</h2>
+            <div class="mb-3 mt-1 fw-bold" style="font-size: 1.8rem; color: #f9c11c; line-height: 1.2;">Nhóm máu hiếm (Rh-)</div>
+            <div class="description-text mb-1" style="font-size: 1.1rem; color: #ffffff;">Cần thiết cho các trường hợp cấp cứu và điều trị đặc biệt.</div>
+            <div class="fw-bold" style="font-size: 1rem; color: #ffffff;">Tại số 124 Hải Phòng, Thạch Thang, Hải Châu, Đà Nẵng</div>
+            <div class="opacity-75 mt-1" style="font-size: 0.9rem; color: #ffffff; font-style: italic;">(Trung Tâm có hỗ trợ phí đi lại 150.000đ/người)</div>
+        `;
+
+        let isFirst = true;
+
+        setInterval(function () {
+            switcher.style.opacity = "0";
+            setTimeout(function () {
+                switcher.innerHTML = isFirst ? content2 : content1;
+                isFirst = !isFirst;
+                switcher.style.opacity = "1";
+            }, 1000);
+        }, 7500);
+    });
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    function confirmLoginToBook() {
+        // Ẩn modal tìm kiếm tạm thời để hiển thị SweetAlert nổi bật hơn
+        let searchModalInstance = bootstrap.Modal.getInstance(document.getElementById('searchResultModal'));
+        if (searchModalInstance) {
+            searchModalInstance.hide();
+        }
+
+        Swal.fire({
+            title: 'Lưu ý',
+            text: 'Vui lòng đăng nhập để đặt lịch hiến máu.',
+            icon: 'info',
+            showCancelButton: true,
+            confirmButtonColor: '#fd3f3f',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Xác nhận (Đăng nhập)',
+            cancelButtonText: 'Hủy'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                window.location.href = '/Account/Login';
+            } else {
+                // Nếu hủy, mở lại modal kết quả
+                if (searchModalInstance) {
+                    searchModalInstance.show();
+                }
+            }
+        });
+    }
+
+    function performModalSearch() {
+        const modalTuNgay = document.getElementById('modalTuNgay').value;
+        const modalDenNgay = document.getElementById('modalDenNgay').value;
+        
+        // Đồng bộ ngược lại form chính ở ngoài màn hình
+        document.querySelector('input[name="tuNgay"]').value = modalTuNgay;
+        document.querySelector('input[name="denNgay"]').value = modalDenNgay;
+        
+        searchEvents(modalTuNgay, modalDenNgay);
+    }
+
+    function searchEvents(tuNgay, denNgay) {
+        const eventList = document.getElementById('eventList');
+        const searchResultCount = document.getElementById('searchResultCount');
+        
+        // Đồng bộ dữ liệu vào modal form
+        document.getElementById('modalTuNgay').value = tuNgay;
+        document.getElementById('modalDenNgay').value = denNgay;
+        
+        // Hiển thị loading
+        eventList.innerHTML = '<div class="col-12 text-center py-5"><div class="spinner-border text-danger" role="status"></div><p class="mt-2 text-muted">Đang tìm kiếm sự kiện...</p></div>';
+        searchResultCount.textContent = "0";
+        
+        // Hiển thị bảng nhỏ Modal
+        let searchModalInstance = bootstrap.Modal.getInstance(document.getElementById('searchResultModal'));
+        if (!searchModalInstance) {
+            searchModalInstance = new bootstrap.Modal(document.getElementById('searchResultModal'));
+        }
+        searchModalInstance.show();
+        
+        // Fetch API lấy danh sách sự kiện
+        fetch('/Manager/GetEvents')
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    let events = result.data;
+                    
+                    // Lọc theo ngày
+                    if (tuNgay) {
+                        const fromDate = new Date(tuNgay);
+                        fromDate.setHours(0,0,0,0);
+                        events = events.filter(ev => new Date(ev.thoiGianBatDau) >= fromDate);
+                    }
+                    
+                    if (denNgay) {
+                        const toDate = new Date(denNgay);
+                        toDate.setHours(23,59,59,999);
+                        events = events.filter(ev => new Date(ev.thoiGianKetThuc) <= toDate);
+                    }
+                    
+                    eventList.innerHTML = '';
+                    searchResultCount.textContent = events.length;
+                    
+                    if (events.length === 0) {
+                        eventList.innerHTML = `
+                            <div class="col-12 text-center py-5" style="background-color: #f8f9fa; border-radius: 12px; border: 1px dashed #dee2e6;">
+                                <i class="bi bi-calendar-x" style="font-size: 3rem; color: #dee2e6;"></i>
+                                <h5 class="mt-3 text-muted">Không tìm thấy sự kiện nào trong khoảng thời gian này</h5>
+                            </div>
+                        `;
+                        return;
+                    }
+                    
+                    events.forEach(ev => {
+                        const startDate = new Date(ev.thoiGianBatDau).toLocaleDateString('vi-VN');
+                        const endDate = new Date(ev.thoiGianKetThuc).toLocaleDateString('vi-VN');
+                        
+                        const html = `
+                            <div class="col-12">
+                                <div class="card shadow-sm border-0" style="border-radius: 12px; border-left: 4px solid #fd3f3f !important;">
+                                    <div class="card-body p-4">
+                                        <div class="row align-items-center">
+                                            <div class="col-md-8 mb-3 mb-md-0 border-end">
+                                                <h5 class="fw-bold mb-3 text-dark" style="font-size: 1.2rem;">${ev.tenSuKien}</h5>
+                                                <div class="text-muted mb-2">
+                                                    <i class="bi bi-geo-alt-fill text-danger me-2"></i>
+                                                    <strong>Địa chỉ:</strong> ${ev.benhVienToChuc}
+                                                </div>
+                                                <div class="text-muted">
+                                                    <i class="bi bi-clock-fill text-danger me-2"></i>
+                                                    <strong>Thời gian hoạt động:</strong> ${startDate} - ${endDate}
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4 ps-md-4 text-md-center mt-3 mt-md-0">
+                                                <div class="mb-3">
+                                                    <span class="text-muted">Số lượng đăng ký:</span>
+                                                    <div class="fs-4 fw-bold text-dark">${ev.soNguoiDaDat} <span class="fs-6 fw-normal text-muted">người</span></div>
+                                                </div>
+                                                <button onclick="confirmLoginToBook()" class="btn btn-danger w-100 fw-bold py-2" style="border-radius: 8px;">
+                                                    <i class="bi bi-calendar-check me-2"></i> Đặt lịch ngay
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                        eventList.innerHTML += html;
+                    });
+                } else {
+                    eventList.innerHTML = `<div class="col-12 text-center text-danger py-4"><i class="bi bi-exclamation-triangle fs-3 d-block mb-2"></i> Lỗi: ${result.message}</div>`;
+                }
+            })
+            .catch(error => {
+                eventList.innerHTML = `<div class="col-12 text-center text-danger py-4"><i class="bi bi-wifi-off fs-3 d-block mb-2"></i> Đã xảy ra lỗi khi kết nối đến máy chủ.</div>`;
+                console.error(error);
+            });
+    }
+
+    const form = document.getElementById('searchEventForm');
+    if(form) {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const tuNgayInput = document.querySelector('input[name="tuNgay"]');
+            const denNgayInput = document.querySelector('input[name="denNgay"]');
+            const tuNgay = tuNgayInput ? tuNgayInput.value : '';
+            const denNgay = denNgayInput ? denNgayInput.value : '';
+            
+            searchEvents(tuNgay, denNgay);
+        });
+    }
+</script>
+
+<!-- Blood Donation Criteria Section -->
+<section style="background: linear-gradient(135deg, #1a5293 0%, #2d7bb3 100%); padding: 80px 0; margin-top: 60px;">
+    <div class="container">
+        <div class="row align-items-center">
+            <!-- Left Content -->
+            <div class="col-lg-4 d-flex flex-column justify-content-center align-items-center text-center mb-5 mb-lg-0">
+                <div class="position-relative w-100" style="max-width: 280px;">
+                    <div style="background: linear-gradient(135deg, #f9c11c 0%, #ffdb58 100%); 
+                                border-radius: 12px; 
+                                padding: 20px; 
+                                display: flex; 
+                                flex-direction: column; 
+                                justify-content: center; 
+                                align-items: center;
+                                height: 200px;
+                                box-shadow: 0 10px 40px rgba(0,0,0,0.3);">
+                        <div style="font-size: 2.5rem; margin-bottom: 10px;">❤️</div>
+                        <h3 class="fw-bold m-0" style="font-size: 1.4rem; color: #003366; line-height: 1.3;">
+                            Tiêu chuẩn<br>tham gia<br>hiến máu
+                        </h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Content - Grid of Criteria Cards -->
+            <div class="col-lg-8">
+                <div class="row row-cols-1 row-cols-md-3 g-3">
+                    <!-- Card 1 -->
+                    <div class="col">
+                        <div class="card border-0" style="border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: all 0.3s ease; height: 180px;">
+                            <div class="card-body p-0 d-flex flex-column" style="background-color: white; height: 100%;">
+                                <div style="width: 100%; height: 80px; background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%); display: flex; align-items: center; justify-content: center; font-size: 2.5rem;">📋</div>
+                                <p class="card-text p-3 m-0 text-center flex-grow-1" style="color: #333; font-size: 0.9rem; font-weight: 500; line-height: 1.4; display: flex; align-items: center; justify-content: center;">
+                                    Mang theo chứng minh nhân dân / hộ chiếu
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 2 -->
+                    <div class="col">
+                        <div class="card h-100 border-0" style="border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: all 0.3s ease;">
+                            <div class="card-body p-0 d-flex flex-column" style="background-color: white; height: 100%;">
+                                <div style="width: 100%; height: 80px; background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%); display: flex; align-items: center; justify-content: center; font-size: 2.5rem;">⚙️</div>
+                                <p class="card-text p-3 m-0 text-center flex-grow-1" style="color: #333; font-size: 0.9rem; font-weight: 500; line-height: 1.4; display: flex; align-items: center; justify-content: center;">
+                                    Không mắc bệnh hoặc không có các bệnh nguy hiểm lây nhiễm HIV, không viêm gan
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 3 -->
+                    <div class="col">
+                        <div class="card h-100 border-0" style="border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: all 0.3s ease;">
+                            <div class="card-body p-0 d-flex flex-column" style="background-color: white; height: 100%;">
+                                <div style="width: 100%; height: 80px; background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%); display: flex; align-items: center; justify-content: center; font-size: 2.5rem;">🚫</div>
+                                <p class="card-text p-3 m-0 text-center flex-grow-1" style="color: #333; font-size: 0.9rem; font-weight: 500; line-height: 1.4; display: flex; align-items: center; justify-content: center;">
+                                    Không nghiến ma túy, rượu bia và các chất kích thích
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 4 -->
+                    <div class="col">
+                        <div class="card h-100 border-0" style="border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: all 0.3s ease;">
+                            <div class="card-body p-0 d-flex flex-column" style="background-color: white; height: 100%;">
+                                <div style="width: 100%; height: 80px; background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%); display: flex; align-items: center; justify-content: center; font-size: 2.5rem;">⚖️</div>
+                                <p class="card-text p-3 m-0 text-center flex-grow-1" style="color: #333; font-size: 0.9rem; font-weight: 500; line-height: 1.4; display: flex; align-items: center; justify-content: center;">
+                                    Cân nặng: Nam ≥ 45 kg Nữ ≥ 45 kg
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 5 -->
+                    <div class="col">
+                        <div class="card h-100 border-0" style="border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: all 0.3s ease;">
+                            <div class="card-body p-0 d-flex flex-column" style="background-color: white; height: 100%;">
+                                <div style="width: 100%; height: 80px; background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%); display: flex; align-items: center; justify-content: center; font-size: 2.5rem;">❤️</div>
+                                <p class="card-text p-3 m-0 text-center flex-grow-1" style="color: #333; font-size: 0.9rem; font-weight: 500; line-height: 1.4; display: flex; align-items: center; justify-content: center;">
+                                    Không mắc bệnh mãn tính hoặc cấp tính về tim mạch, Huyết áp, hộ hấp
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 6 -->
+                    <div class="col">
+                        <div class="card h-100 border-0" style="border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: all 0.3s ease;">
+                            <div class="card-body p-0 d-flex flex-column" style="background-color: white; height: 100%;">
+                                <div style="width: 100%; height: 80px; background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%); display: flex; align-items: center; justify-content: center; font-size: 2.5rem;">💉</div>
+                                <p class="card-text p-3 m-0 text-center flex-grow-1" style="color: #333; font-size: 0.9rem; font-weight: 500; line-height: 1.4; display: flex; align-items: center; justify-content: center;">
+                                    Chỉ số huyết sắc tố (Hb) ≥120g/l (≥125g/l nếu hiến từ 350ml trở lên)
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 7 -->
+                    <div class="col">
+                        <div class="card h-100 border-0" style="border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: all 0.3s ease;">
+                            <div class="card-body p-0 d-flex flex-column" style="background-color: white; height: 100%;">
+                                <div style="width: 100%; height: 80px; background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%); display: flex; align-items: center; justify-content: center; font-size: 2.5rem;">🎂</div>
+                                <p class="card-text p-3 m-0 text-center flex-grow-1" style="color: #333; font-size: 0.9rem; font-weight: 500; line-height: 1.4; display: flex; align-items: center; justify-content: center;">
+                                    Người khỏe mạnh trong tuổi từ 18 đến 60 tuổi
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 8 -->
+                    <div class="col">
+                        <div class="card h-100 border-0" style="border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: all 0.3s ease;">
+                            <div class="card-body p-0 d-flex flex-column" style="background-color: white; height: 100%;">
+                                <div style="width: 100%; height: 80px; background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%); display: flex; align-items: center; justify-content: center; font-size: 2.5rem;">📅</div>
+                                <p class="card-text p-3 m-0 text-center flex-grow-1" style="color: #333; font-size: 0.9rem; font-weight: 500; line-height: 1.4; display: flex; align-items: center; justify-content: center;">
+                                    Thời gian tối thiểu giữa 2 lần hiến máu là 12 tuần
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 9 -->
+                    <div class="col">
+                        <div class="card h-100 border-0" style="border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: all 0.3s ease;">
+                            <div class="card-body p-0 d-flex flex-column" style="background-color: white; height: 100%;">
+                                <div style="width: 100%; height: 80px; background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%); display: flex; align-items: center; justify-content: center; font-size: 2.5rem;">🔬</div>
+                                <p class="card-text p-3 m-0 text-center flex-grow-1" style="color: #333; font-size: 0.9rem; font-weight: 500; line-height: 1.4; display: flex; align-items: center; justify-content: center;">
+                                    Kết quả test nhanh âm tính với bề mặt nguyên từ của siêu vi B
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .card:hover {
+            transform: translateY(-8px) !important;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.15) !important;
+        }
+    </style>
+</section>
+
+<!-- Blood Donation Recommendations Section -->
+<section style="background-color: #f8faff; padding: 90px 0; margin-top: 60px;">
+    <div class="container">
+        <!-- Title -->
+        <div class="row justify-content-center mb-5">
+            <div class="col-lg-8 text-center">
+                <span class="badge mb-3 px-3 py-2 rounded-pill" style="background-color: rgba(26, 82, 147, 0.1); color: #1a5293; font-weight: 600; font-size: 0.9rem; border: 1px solid rgba(26, 82, 147, 0.2);">
+                    <i class="bi bi-heart-pulse-fill me-1"></i> Cẩm nang sức khỏe
+                </span>
+                <h2 class="fw-bold" style="font-size: 2.5rem; color: #003366;">
+                    Lời khuyên khi tham gia hiến máu
+                </h2>
+                <p class="text-muted mt-3 mx-auto" style="font-size: 1.1rem; max-width: 600px;">
+                    Để quá trình hiến máu diễn ra an toàn và tốt cho sức khỏe, hãy lưu ý những chỉ dẫn quan trọng dưới đây từ các chuyên gia y tế.
+                </p>
+            </div>
+        </div>
+
+        <!-- Custom Tabs -->
+        <ul class="nav nav-pills justify-content-center mb-5 custom-tabs" id="recommendationTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="should-do-tab" data-bs-toggle="pill" data-bs-target="#should-do" type="button" role="tab" aria-selected="true">
+                    <i class="bi bi-check-circle-fill me-2"></i>NÊN LÀM
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="dont-do-tab" data-bs-toggle="pill" data-bs-target="#dont-do" type="button" role="tab" aria-selected="false">
+                    <i class="bi bi-x-circle-fill me-2"></i>KHÔNG NÊN
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="notes-tab" data-bs-toggle="pill" data-bs-target="#notes" type="button" role="tab" aria-selected="false">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>LƯU Ý
+                </button>
+            </li>
+        </ul>
+
+        <!-- Tab Content -->
+        <div class="tab-content" id="recommendationTabsContent">
+            <!-- NÊN - Should Do -->
+            <div class="tab-pane fade show active" id="should-do" role="tabpanel" aria-labelledby="should-do-tab">
+                <div class="row g-4 justify-content-center">
+                    <div class="col-md-6 col-lg-4">
+                        <div class="info-card-modern">
+                            <div class="info-icon-modern bg-success-soft text-success">
+                                <i class="bi bi-cup-hot"></i>
+                            </div>
+                            <h4 class="fw-bold fs-5 mb-2 text-dark">Uống nhiều nước</h4>
+                            <p class="text-muted mb-0" style="font-size: 0.95rem;">Bổ sung từ 300 - 500ml nước lọc hoặc trà đường ấm trước và sau khi hiến máu.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <div class="info-card-modern">
+                            <div class="info-icon-modern bg-success-soft text-success">
+                                <i class="bi bi-stopwatch"></i>
+                            </div>
+                            <h4 class="fw-bold fs-5 mb-2 text-dark">Cầm máu 10 phút</h4>
+                            <p class="text-muted mb-0" style="font-size: 0.95rem;">Ấn chặt bông gạc tại vị trí lấy máu trong khoảng 10 phút để cầm máu hoàn toàn.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <div class="info-card-modern">
+                            <div class="info-icon-modern bg-success-soft text-success">
+                                <i class="bi bi-chair"></i>
+                            </div>
+                            <h4 class="fw-bold fs-5 mb-2 text-dark">Nằm nghỉ ngơi</h4>
+                            <p class="text-muted mb-0" style="font-size: 0.95rem;">Nằm nghỉ tại chỗ ít nhất 10 phút sau khi hiến máu trước khi đứng dậy ra về.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <div class="info-card-modern">
+                            <div class="info-icon-modern bg-success-soft text-success">
+                                <i class="bi bi-cloud-snow"></i>
+                            </div>
+                            <h4 class="fw-bold fs-5 mb-2 text-dark">Chườm lạnh</h4>
+                            <p class="text-muted mb-0" style="font-size: 0.95rem;">Nếu thấy vết chích bị sưng hay bầm tím, hãy chườm lạnh trong ngày đầu tiên.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <div class="info-card-modern">
+                            <div class="info-icon-modern bg-success-soft text-success">
+                                <i class="bi bi-heart"></i>
+                            </div>
+                            <h4 class="fw-bold fs-5 mb-2 text-dark">Ăn nhẹ đầy đủ</h4>
+                            <p class="text-muted mb-0" style="font-size: 0.95rem;">Thưởng thức bữa ăn nhẹ được chuẩn bị sẵn tại điểm hiến máu để nạp lại năng lượng.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KHÔNG - Don't Do -->
+            <div class="tab-pane fade" id="dont-do" role="tabpanel" aria-labelledby="dont-do-tab">
+                <div class="row g-4 justify-content-center">
+                    <div class="col-md-6 col-lg-4">
+                        <div class="info-card-modern">
+                            <div class="info-icon-modern bg-danger-soft text-danger">
+                                <i class="bi bi-cup"></i>
+                            </div>
+                            <h4 class="fw-bold fs-5 mb-2 text-dark">Tránh đồ có cồn</h4>
+                            <p class="text-muted mb-0" style="font-size: 0.95rem;">Không uống sữa, rượu bia, cà phê trong ngày tham gia hiến máu.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <div class="info-card-modern">
+                            <div class="info-icon-modern bg-danger-soft text-danger">
+                                <i class="bi bi-briefcase"></i>
+                            </div>
+                            <h4 class="fw-bold fs-5 mb-2 text-dark">Tránh làm việc nặng</h4>
+                            <p class="text-muted mb-0" style="font-size: 0.95rem;">Không làm việc nặng nhọc hoặc khuân vác vật nặng bằng tay vừa hiến máu.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <div class="info-card-modern">
+                            <div class="info-icon-modern bg-danger-soft text-danger">
+                                <i class="bi bi-dribbble"></i>
+                            </div>
+                            <h4 class="fw-bold fs-5 mb-2 text-dark">Ngưng tập thể thao</h4>
+                            <p class="text-muted mb-0" style="font-size: 0.95rem;">Tránh tập luyện thể thao cường độ cao trong vòng 24 giờ sau khi hiến máu.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <div class="info-card-modern">
+                            <div class="info-icon-modern bg-danger-soft text-danger">
+                                <i class="bi bi-arrow-up"></i>
+                            </div>
+                            <h4 class="fw-bold fs-5 mb-2 text-dark">Không đi xa ngay</h4>
+                            <p class="text-muted mb-0" style="font-size: 0.95rem;">Hạn chế tự lái xe đi đường dài hoặc di chuyển quá xa ngay sau khi hiến máu.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <div class="info-card-modern">
+                            <div class="info-icon-modern bg-danger-soft text-danger">
+                                <i class="bi bi-emoji-frown"></i>
+                            </div>
+                            <h4 class="fw-bold fs-5 mb-2 text-dark">Tránh căng thẳng</h4>
+                            <p class="text-muted mb-0" style="font-size: 0.95rem;">Giữ tinh thần thoải mái, không làm việc quá sức hay để bản thân bị stress.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LƯU Ý - Notes -->
+            <div class="tab-pane fade" id="notes" role="tabpanel" aria-labelledby="notes-tab">
+                <div class="row g-4 justify-content-center">
+                    <div class="col-md-6 col-lg-4">
+                        <div class="info-card-modern">
+                            <div class="info-icon-modern bg-warning-soft text-warning">
+                                <i class="bi bi-hand-index-thumb"></i>
+                            </div>
+                            <h4 class="fw-bold fs-5 mb-2 text-dark">Khi bị chảy máu</h4>
+                            <p class="text-muted mb-0" style="font-size: 0.95rem;">Nếu máu thấm ra băng, hãy giơ tay cao và dùng tay kia ấn chặt vào vết thương.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <div class="info-card-modern">
+                            <div class="info-icon-modern bg-warning-soft text-warning">
+                                <i class="bi bi-bandaid"></i>
+                            </div>
+                            <h4 class="fw-bold fs-5 mb-2 text-dark">Giữ băng cá nhân</h4>
+                            <p class="text-muted mb-0" style="font-size: 0.95rem;">Giữ băng dán hoặc gạc sạch trên vết chích ít nhất 4-6 giờ, không tự ý gỡ bỏ sớm.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <div class="info-card-modern">
+                            <div class="info-icon-modern bg-warning-soft text-warning">
+                                <i class="bi bi-thermometer-half"></i>
+                            </div>
+                            <h4 class="fw-bold fs-5 mb-2 text-dark">Theo dõi sức khỏe</h4>
+                            <p class="text-muted mb-0" style="font-size: 0.95rem;">Lắng nghe cơ thể. Nếu thấy chóng mặt, buồn nôn, hãy ngồi hoặc nằm nghỉ ngay lập tức.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <div class="info-card-modern">
+                            <div class="info-icon-modern bg-warning-soft text-warning">
+                                <i class="bi bi-telephone"></i>
+                            </div>
+                            <h4 class="fw-bold fs-5 mb-2 text-dark">Liên hệ y tế</h4>
+                            <p class="text-muted mb-0" style="font-size: 0.95rem;">Gọi ngay cho nhân viên y tế nếu có các triệu chứng bất thường kéo dài sau hiến máu.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <div class="info-card-modern">
+                            <div class="info-icon-modern bg-warning-soft text-warning">
+                                <i class="bi bi-calendar-check"></i>
+                            </div>
+                            <h4 class="fw-bold fs-5 mb-2 text-dark">Chu kỳ tái hiến</h4>
+                            <p class="text-muted mb-0" style="font-size: 0.95rem;">Khoảng cách tối thiểu giữa 2 lần hiến máu toàn phần là 12 tuần (khoảng 3 tháng).</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Expert Info -->
+        <div class="row mt-5 pt-4 border-top">
+            <div class="col-12 text-center text-muted">
+                <div class="d-inline-flex align-items-center bg-white px-4 py-2 rounded-pill shadow-sm">
+                    <img src="https://i.pravatar.cc/40?img=11" alt="Doctor" class="rounded-circle me-3" style="width: 40px; height: 40px; object-fit: cover;">
+                    <p style="font-size: 0.95rem; margin: 0;">
+                        Tư vấn chuyên môn bởi <strong style="color: #003366;">Bác sĩ Ngô Văn Tân</strong> | Trưởng Khoa Tiếp nhận hiến máu
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .custom-tabs {
+            background-color: white;
+            padding: 8px;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            display: inline-flex;
+            flex-wrap: wrap;
+        }
+        .custom-tabs .nav-link {
+            border-radius: 50px;
+            padding: 12px 25px;
+            font-weight: 600;
+            font-size: 1.05rem;
+            color: #6c757d;
+            margin: 0 5px;
+            transition: all 0.3s ease;
+            background-color: transparent;
+        }
+        .custom-tabs .nav-link:hover {
+            color: #003366;
+            background-color: rgba(0, 51, 102, 0.05);
+        }
+        .custom-tabs .nav-link.active {
+            background: linear-gradient(135deg, #1a5293 0%, #2d7bb3 100%);
+            color: white;
+            box-shadow: 0 6px 15px rgba(26, 82, 147, 0.3);
+        }
+        
+        .info-card-modern {
+            background: white;
+            border-radius: 20px;
+            padding: 30px 25px;
+            height: 100%;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.03);
+            border: 1px solid rgba(0,0,0,0.03);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        .info-card-modern:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.08);
+            border-color: rgba(0,0,0,0.08);
+        }
+        .info-icon-modern {
+            width: 70px;
+            height: 70px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+        }
+        .info-card-modern:hover .info-icon-modern {
+            transform: scale(1.1) rotate(5deg);
+        }
+        
+        .bg-success-soft { background-color: rgba(32, 201, 151, 0.15); }
+        .bg-danger-soft { background-color: rgba(220, 53, 69, 0.15); }
+        .bg-warning-soft { background-color: rgba(255, 152, 0, 0.15); }
+        
+        @@media (max-width: 768px) {
+            .custom-tabs {
+                border-radius: 20px;
+                flex-direction: column;
+                width: 100%;
+            }
+            .custom-tabs .nav-link {
+                margin: 5px 0;
+            }
+        }
+    </style>
+</section>

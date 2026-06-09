@@ -1,0 +1,624 @@
+@model List<dynamic>
+
+@{
+    ViewData["Title"] = "Quản lý Bác sĩ";
+    Layout = "_LayoutManager";
+}
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h2 class="mb-2" style="color: #003366;"><i class="bi bi-person-badge me-2"></i>Quản lý Bác sĩ</h2>
+        <p class="text-muted">Quản lý thông tin bác sĩ trong hệ thống</p>
+    </div>
+    <div class="col-md-6 text-end">
+        <button class="btn btn-danger" style="padding: 10px 20px; font-weight: 600; display: flex; align-items: center; gap: 5px; margin-left: auto;" data-bs-toggle="modal" data-bs-target="#addDoctorModal">
+            <i class="bi bi-plus"></i> Thêm bác sĩ
+        </button>
+    </div>
+</div>
+
+<!-- Bảng danh sách bác sĩ -->
+<div class="card">
+    <div class="card-body">
+        <table class="table table-hover align-middle" id="doctorsTable">
+            <thead class="table-light">
+                <tr>
+                    <th><i class="bi bi-person" style="margin-right: 5px;"></i>Họ tên</th>
+                    <th><i class="bi bi-envelope" style="margin-right: 5px;"></i>Email</th>
+                    <th><i class="bi bi-telephone" style="margin-right: 5px;"></i>SDT</th>
+                    <th><i class="bi bi-journal-medical" style="margin-right: 5px;"></i>Chuyên môn</th>
+                    <th><i class="bi bi-geo-alt" style="margin-right: 5px;"></i>Địa chỉ</th>
+                    <th><i class="bi bi-gender-ambiguous" style="margin-right: 5px;"></i>Giới tính</th>
+                    <th><i class="bi bi-gear" style="margin-right: 5px;"></i>Hành động</th>
+                </tr>
+            </thead>
+            <tbody id="doctorsTableBody">
+                <!-- Dữ liệu sẽ được tải bằng JavaScript -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal thêm bác sĩ -->
+<div class="modal fade" id="addDoctorModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Thêm bác sĩ mới</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addDoctorForm">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Họ tên <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-person-fill"></i></span>
+                                <input type="text" class="form-control" id="hoTen" name="hoTen" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">CCCD</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-card-text"></i></span>
+                                <input type="text" class="form-control" id="cccd" name="cccd">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Email <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-envelope-fill"></i></span>
+                                <input type="email" class="form-control" id="email" name="email" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Mật khẩu <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-key-fill"></i></span>
+                                <input type="password" class="form-control" id="matKhau" name="matKhau" required>
+                                <button class="btn btn-outline-secondary" type="button" id="togglePassword" style="border-color: #dee2e6;">
+                                    <i class="bi bi-eye-slash" id="togglePasswordIcon"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Số điện thoại</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-telephone-fill"></i></span>
+                                <input type="tel" class="form-control" id="soDienThoai" name="soDienThoai">
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Chuyên môn <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-journal-medical"></i></span>
+                                <select class="form-select" id="chuyenKhoa" name="chuyenKhoa" required>
+                                    <option value="">Chọn chuyên môn</option>
+                                    <option value="Huyết học">Huyết học</option>
+                                    <option value="Truyền Máu">Truyền Máu</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Giới tính</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-gender-ambiguous"></i></span>
+                                <select class="form-select" id="gioiTinh" name="gioiTinh">
+                                    <option value="true">Nam</option>
+                                    <option value="false">Nữ</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Ngày sinh</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-calendar-date"></i></span>
+                                <input type="date" class="form-control" id="ngaySinh" name="ngaySinh">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Địa chỉ (Số nhà, đường...)</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-house-door-fill"></i></span>
+                                <input type="text" class="form-control" id="diaChiChiTiet">
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Phường</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-map-fill"></i></span>
+                                <select class="form-select" id="phuong">
+                                    <option value="">-- Chọn Phường --</option>
+                                    <option value="Phường Hải Châu">Phường Hải Châu</option>
+                                    <option value="Phường Hòa Cương">Phường Hòa Cương</option>
+                                    <option value="Thanh Khê">Thanh Khê</option>
+                                    <option value="An Khê">An Khê</option>
+                                    <option value="Sơn Trà">Sơn Trà</option>
+                                    <option value="An Hải">An Hải</option>
+                                    <option value="Ngũ Hành Sơn">Ngũ Hành Sơn</option>
+                                    <option value="Hòa Khánh">Hòa Khánh</option>
+                                    <option value="Hải Vân">Hải Vân</option>
+                                    <option value="Liên Chiểu">Liên Chiểu</option>
+                                    <option value="Cẩm Lệ">Cẩm Lệ</option>
+                                    <option value="Hòa Xuân">Hòa Xuân</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-danger" id="saveAddDoctorBtn">Lưu</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal chỉnh sửa bác sĩ -->
+<div class="modal fade" id="editDoctorModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Chỉnh sửa thông tin bác sĩ</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editDoctorForm">
+                    <input type="hidden" id="editMaNhanVien" name="maNhanVien">
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Họ tên <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-person-fill"></i></span>
+                                <input type="text" class="form-control" id="editHoTen" name="hoTen" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">CCCD</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-card-text"></i></span>
+                                <input type="text" class="form-control" id="editCccd" name="cccd">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Số điện thoại</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-telephone-fill"></i></span>
+                                <input type="tel" class="form-control" id="editSoDienThoai" name="soDienThoai">
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Chuyên môn <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-journal-medical"></i></span>
+                                <select class="form-select" id="editChuyenKhoa" name="chuyenKhoa" required>
+                                    <option value="">Chọn chuyên môn</option>
+                                    <option value="Huyết học">Huyết học</option>
+                                    <option value="Truyền Máu">Truyền Máu</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Giới tính</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-gender-ambiguous"></i></span>
+                                <select class="form-select" id="editGioiTinh" name="gioiTinh">
+                                    <option value="true">Nam</option>
+                                    <option value="false">Nữ</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Ngày sinh</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-calendar-date"></i></span>
+                                <input type="date" class="form-control" id="editNgaySinh" name="ngaySinh">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label">Địa chỉ</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-geo-alt-fill"></i></span>
+                                <input type="text" class="form-control" id="editDiaChi" name="diaChi">
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-3">
+                    <h6 class="mb-3 text-muted">Đổi mật khẩu (Bỏ trống nếu không đổi)</h6>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Mật khẩu hiện tại</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-shield-lock-fill"></i></span>
+                                <input type="password" class="form-control" id="editMatKhauCu" name="matKhauCu" placeholder="Mật khẩu cũ">
+                                <button class="btn btn-outline-secondary" type="button" id="toggleEditPasswordCu" style="border-color: #dee2e6;">
+                                    <i class="bi bi-eye-slash" id="toggleEditPasswordCuIcon"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Mật khẩu mới</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-key-fill"></i></span>
+                                <input type="password" class="form-control" id="editMatKhauMoi" name="matKhauMoi" placeholder="Mật khẩu mới">
+                                <button class="btn btn-outline-secondary" type="button" id="toggleEditPasswordMoi" style="border-color: #dee2e6;">
+                                    <i class="bi bi-eye-slash" id="toggleEditPasswordMoiIcon"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-danger" id="saveEditDoctorBtn">Lưu thay đổi</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .btn-danger {
+        background-color: #DC2626;
+        border-color: #DC2626;
+    }
+
+    .btn-danger:hover {
+        background-color: #991B1B;
+        border-color: #991B1B;
+    }
+
+    .table {
+        font-size: 0.95rem;
+    }
+
+    .btn-sm {
+        padding: 0.35rem 0.5rem;
+        font-size: 0.8rem;
+    }
+
+    .btn-edit {
+        background-color: #3B82F6;
+        color: white;
+        text-decoration: none;
+        border: none;
+        padding: 0.35rem 0.65rem;
+        border-radius: 0.25rem;
+        cursor: pointer;
+    }
+
+    .btn-edit:hover {
+        background-color: #1D4ED8;
+    }
+
+    .btn-delete {
+        background-color: #EF4444;
+        color: white;
+        border: none;
+        padding: 0.35rem 0.65rem;
+        border-radius: 0.25rem;
+        cursor: pointer;
+    }
+
+    .btn-delete:hover {
+        background-color: #DC2626;
+    }
+
+    .card {
+        border: 1px solid #dcdcdc;
+        border-radius: 0.5rem;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .modal-header {
+        background-color: #f8f9fa;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .text-danger {
+        color: #DC2626;
+    }
+</style>
+
+<script>
+    let editingDoctorId = null;
+
+    // Tải danh sách bác sĩ khi trang load
+    document.addEventListener('DOMContentLoaded', function () {
+        loadDoctors();
+    });
+
+    // Hàm tải danh sách bác sĩ
+    function loadDoctors() {
+        fetch('/Manager/GetDoctors')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const tbody = document.getElementById('doctorsTableBody');
+                    tbody.innerHTML = '';
+
+                    if (data.data.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">Không có bác sĩ nào</td></tr>';
+                        return;
+                    }
+
+                    data.data.forEach(doctor => {
+                        const row = `
+                            <tr>
+                                <td><strong>${doctor.hoTen}</strong></td>
+                                <td>${doctor.email}</td>
+                                <td>${doctor.soDienThoai || '-'}</td>
+                                <td>${doctor.chuyenKhoa}</td>
+                                <td>${doctor.diaChi || '-'}</td>
+                                <td>${doctor.gioiTinh}</td>
+                                <td>
+                                    <button class="btn-edit" onclick="editDoctor('${doctor.maNhanVien}')">
+                                        <i class="bi bi-pencil"></i> Sửa
+                                    </button>
+                                    <button class="btn-delete" onclick="deleteDoctor('${doctor.maNhanVien}', '${doctor.hoTen}')">
+                                        <i class="bi bi-trash"></i> Xóa
+                                    </button>
+                                </td>
+                            </tr>
+                        `;
+                        tbody.innerHTML += row;
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('Error loading doctors:', error);
+                Swal.fire('Lỗi!', 'Lỗi khi tải danh sách bác sĩ', 'error');
+            });
+    }
+
+    // Lưu bác sĩ mới
+    document.getElementById('saveAddDoctorBtn').addEventListener('click', function () {
+        const form = document.getElementById('addDoctorForm');
+        
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+
+        const matKhau = document.getElementById('matKhau').value;
+        const soDienThoai = document.getElementById('soDienThoai').value;
+        const cccd = document.getElementById('cccd').value;
+
+        if (matKhau.length < 6 || !/\d/.test(matKhau) || !/[a-zA-Z]/.test(matKhau)) {
+            Swal.fire('Lỗi!', 'Mật khẩu phải có ít nhất 6 ký tự, chứa ít nhất 1 chữ số (0-9) và 1 chữ cái (a-z, A-Z)!', 'warning');
+            return;
+        }
+
+        if (!/^0\d{9}$/.test(soDienThoai)) {
+            Swal.fire('Lỗi!', 'Số điện thoại phải bao gồm 10 chữ số và bắt đầu bằng số 0!', 'warning');
+            return;
+        }
+
+        if (!/^\d{12}$/.test(cccd)) {
+            Swal.fire('Lỗi!', 'CCCD phải bao gồm đúng 12 chữ số!', 'warning');
+            return;
+        }
+
+        const diaChiChiTiet = document.getElementById('diaChiChiTiet').value;
+        const phuong = document.getElementById('phuong').value;
+        let diaChiFinal = diaChiChiTiet;
+        if (phuong) {
+            diaChiFinal = diaChiFinal ? diaChiFinal + ', ' + phuong + ', Đà Nẵng' : phuong + ', Đà Nẵng';
+        }
+
+        const doctorData = {
+            hoTen: document.getElementById('hoTen').value,
+            cccd: cccd,
+            email: document.getElementById('email').value,
+            matKhau: matKhau,
+            soDienThoai: soDienThoai,
+            chuyenKhoa: document.getElementById('chuyenKhoa').value,
+            diaChi: diaChiFinal,
+            ngaySinh: document.getElementById('ngaySinh').value,
+            gioiTinh: document.getElementById('gioiTinh').value === 'true'
+        };
+
+        fetch('/Manager/CreateDoctor', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(doctorData)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                Swal.fire('Thành công!', data.message, 'success');
+                bootstrap.Modal.getInstance(document.getElementById('addDoctorModal')).hide();
+                document.getElementById('addDoctorForm').reset();
+                loadDoctors();
+            } else {
+                Swal.fire('Lỗi!', data.message, 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            Swal.fire('Lỗi!', 'Lỗi khi thêm bác sĩ', 'error');
+        });
+    });
+
+    // Tải dữ liệu bác sĩ để chỉnh sửa
+    function editDoctor(maNhanVien) {
+        fetch(`/Manager/GetDoctor?id=${maNhanVien}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const doctor = data.data;
+                    document.getElementById('editMaNhanVien').value = doctor.maNhanVien;
+                    document.getElementById('editHoTen').value = doctor.hoTen;
+                    document.getElementById('editCccd').value = doctor.cccd || '';
+                    document.getElementById('editSoDienThoai').value = doctor.soDienThoai || '';
+                    document.getElementById('editChuyenKhoa').value = doctor.chuyenKhoa;
+                    document.getElementById('editGioiTinh').value = doctor.gioiTinh.toString();
+                    document.getElementById('editNgaySinh').value = doctor.ngaySinh;
+                    document.getElementById('editDiaChi').value = doctor.diaChi || '';
+                    document.getElementById('editMatKhauCu').value = '';
+                    document.getElementById('editMatKhauMoi').value = '';
+
+                    editingDoctorId = maNhanVien;
+                    const editModal = new bootstrap.Modal(document.getElementById('editDoctorModal'));
+                    editModal.show();
+                } else {
+                    Swal.fire('Lỗi!', data.message, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                Swal.fire('Lỗi!', 'Lỗi khi tải thông tin bác sĩ', 'error');
+            });
+    }
+
+    // Lưu thay đổi bác sĩ
+    document.getElementById('saveEditDoctorBtn').addEventListener('click', function () {
+        const form = document.getElementById('editDoctorForm');
+        
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+
+        const soDienThoai = document.getElementById('editSoDienThoai').value;
+        const cccd = document.getElementById('editCccd').value;
+        const matKhauCu = document.getElementById('editMatKhauCu').value;
+        const matKhauMoi = document.getElementById('editMatKhauMoi').value;
+
+        if (!/^0\d{9}$/.test(soDienThoai)) {
+            Swal.fire('Lỗi!', 'Số điện thoại phải bao gồm 10 chữ số và bắt đầu bằng số 0!', 'warning');
+            return;
+        }
+
+        if (!/^\d{12}$/.test(cccd)) {
+            Swal.fire('Lỗi!', 'CCCD phải bao gồm đúng 12 chữ số!', 'warning');
+            return;
+        }
+
+        if (matKhauMoi) {
+            if (!matKhauCu) {
+                Swal.fire('Lỗi!', 'Vui lòng nhập mật khẩu hiện tại để đổi mật khẩu mới!', 'warning');
+                return;
+            }
+            if (matKhauMoi.length < 6 || !/\d/.test(matKhauMoi) || !/[a-zA-Z]/.test(matKhauMoi)) {
+                Swal.fire('Lỗi!', 'Mật khẩu mới phải có ít nhất 6 ký tự, chứa ít nhất 1 chữ số (0-9) và 1 chữ cái (a-z, A-Z)!', 'warning');
+                return;
+            }
+        }
+
+        const doctorData = {
+            maNhanVien: document.getElementById('editMaNhanVien').value,
+            hoTen: document.getElementById('editHoTen').value,
+            cccd: cccd,
+            soDienThoai: soDienThoai,
+            chuyenKhoa: document.getElementById('editChuyenKhoa').value,
+            diaChi: document.getElementById('editDiaChi').value,
+            ngaySinh: document.getElementById('editNgaySinh').value,
+            gioiTinh: document.getElementById('editGioiTinh').value === 'true',
+            matKhauCu: matKhauCu,
+            matKhauMoi: matKhauMoi
+        };
+
+        fetch('/Manager/UpdateDoctor', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(doctorData)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                Swal.fire('Thành công!', data.message, 'success');
+                bootstrap.Modal.getInstance(document.getElementById('editDoctorModal')).hide();
+                loadDoctors();
+            } else {
+                Swal.fire('Lỗi!', data.message, 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            Swal.fire('Lỗi!', 'Lỗi khi cập nhật bác sĩ', 'error');
+        });
+    });
+
+    // Xóa bác sĩ
+    function deleteDoctor(maNhanVien, hoTen) {
+        Swal.fire({
+            title: 'Xác nhận xóa?',
+            text: `Bạn có chắc chắn muốn xóa bác sĩ "${hoTen}"? Hành động này không thể hoàn tác!`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc3545',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Đồng ý, xóa!',
+            cancelButtonText: 'Hủy bỏ'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                fetch('/Manager/DeleteDoctor?id=' + maNhanVien, {
+                    method: 'POST'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        Swal.fire('Đã xóa!', data.message, 'success');
+                        loadDoctors();
+                    } else {
+                        Swal.fire('Lỗi!', data.message, 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    Swal.fire('Lỗi!', 'Lỗi khi xóa bác sĩ', 'error');
+                });
+            }
+        });
+    }
+
+    // Tính năng ẩn/hiện mật khẩu
+    function togglePasswordVisibility(inputId, iconId) {
+        const input = document.getElementById(inputId);
+        const icon = document.getElementById(iconId);
+        if (input.type === "password") {
+            input.type = "text";
+            icon.classList.remove("bi-eye-slash");
+            icon.classList.add("bi-eye");
+        } else {
+            input.type = "password";
+            icon.classList.remove("bi-eye");
+            icon.classList.add("bi-eye-slash");
+        }
+    }
+
+    document.getElementById('togglePassword').addEventListener('click', () => togglePasswordVisibility('matKhau', 'togglePasswordIcon'));
+    document.getElementById('toggleEditPasswordCu').addEventListener('click', () => togglePasswordVisibility('editMatKhauCu', 'toggleEditPasswordCuIcon'));
+    document.getElementById('toggleEditPasswordMoi').addEventListener('click', () => togglePasswordVisibility('editMatKhauMoi', 'toggleEditPasswordMoiIcon'));
+</script>

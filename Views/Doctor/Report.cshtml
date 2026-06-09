@@ -1,0 +1,439 @@
+@{
+    ViewData["Title"] = "Báo cáo thống kê";
+    Layout = "_LayoutDoctor";
+}
+
+<style>
+    /* Phần danh sách sự kiện */
+    .events-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        border: 1px solid #dcdcdc;
+    }
+
+    .events-header {
+        padding: 18px 16px 0;
+        border-bottom: 1px solid #f0f0f0;
+        background: white;
+        border-radius: 16px 16px 0 0;
+    }
+
+    .events-header h5 {
+        font-size: 18px;
+        font-weight: 700;
+        color: #333333;
+        margin: 0;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .events-header i {
+        color: #d32f2f;
+        font-size: 18px;
+        border: 2px solid #d32f2f;
+        border-radius: 4px;
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .event-item {
+        padding: 14px 16px;
+        border: 1px solid #e8e8e8;
+        border-radius: 10px;
+        margin: 8px;
+        background: white;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .event-item:first-of-type {
+        margin-top: 12px;
+    }
+
+    .event-item:last-of-type {
+        margin-bottom: 12px;
+    }
+
+    .event-item:hover {
+        background: #fafafa;
+        border-color: #d0d0d0;
+    }
+
+    .event-item.active {
+        background: #ffebee;
+        border: 2px solid #d32f2f;
+        padding: 13px 15px;
+    }
+
+    .event-item .event-name {
+        font-size: 15px;
+        font-weight: 600;
+        color: #333333;
+        margin: 0;
+        line-height: 1.4;
+    }
+
+    .event-item.active .event-name {
+        color: #d32f2f;
+    }
+
+    .event-item .event-date {
+        font-size: 13px;
+        color: #999999;
+        margin-top: 5px;
+        line-height: 1.4;
+    }
+
+    #eventsList {
+        padding-bottom: 8px;
+        max-height: calc(85vh - 80px);
+        overflow-y: auto;
+    }
+
+    #eventsList::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    #eventsList::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    #eventsList::-webkit-scrollbar-thumb {
+        background: #d0d0d0;
+        border-radius: 3px;
+    }
+
+    #eventsList::-webkit-scrollbar-thumb:hover {
+        background: #999;
+    }
+
+    #reportContainer::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    #reportContainer::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    #reportContainer::-webkit-scrollbar-thumb {
+        background: #ccc;
+        border-radius: 3px;
+    }
+
+    .event-tabs {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 15px;
+    }
+    .event-tab {
+        flex: 1;
+        text-align: center;
+        padding: 8px 0;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #6c757d;
+        background: #f8f9fa;
+        cursor: pointer;
+        border: 1px solid #e8e8e8;
+        transition: all 0.2s;
+    }
+    .event-tab.active {
+        background: #dc3545;
+        color: white;
+        border-color: #dc3545;
+    }
+
+    #reportContainer::-webkit-scrollbar-thumb:hover {
+        background: #999;
+    }
+
+    @@media (max-width: 991px) {
+        .col-lg-3,
+        .col-lg-9 {
+            margin-bottom: 20px;
+        }
+    }
+</style>
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2 class="mb-2" style="color: #003366;"><i class="bi bi-bar-chart-fill me-2"></i>Báo cáo thống kê</h2>
+        <p class="text-muted">Xem kết quả chi tiết của các sự kiện hiến máu đã kết thúc.</p>
+    </div>
+</div>
+
+<div class="row" style="gap: 0;">
+    <div class="col-lg-3">
+        <div class="events-card" style="height: 100%; max-height: 85vh; display: flex; flex-direction: column;">
+            <div class="events-header">
+                <h5>
+                    <i class="bi bi-calendar-event"></i>Chọn sự kiện
+                </h5>
+                <div class="event-tabs">
+                    <div class="event-tab active" data-status="Sắp diễn ra">Sắp diễn ra</div>
+                    <div class="event-tab" data-status="Đang diễn ra">Đang diễn ra</div>
+                    <div class="event-tab" data-status="Đã kết thúc">Đã kết thúc</div>
+                </div>
+            </div>
+            
+            <div id="eventsList" style="flex: 1; overflow-y: auto;">
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-9" id="reportContainer" style="display: none;">
+        <div class="report-card" style="background: white; border-radius: 16px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); height: 100%; max-height: 85vh; overflow-y: auto; border: 1px solid #dcdcdc;">
+            <div style="padding: 24px; border-bottom: 1px solid #e8e8e8;">
+                <h4 id="eventName" class="mb-3" style="font-size: 26px; font-weight: 700; color: #000000;">Chọn sự kiện để xem chi tiết</h4>
+                <div style="font-size: 0.9rem; color: #999999; line-height: 1.6;">
+                    <div><i class="bi bi-calendar-event" style="margin-right: 8px; color: #999;"></i><span id="eventTime"></span></div>
+                    <div style="margin-top: 4px;"><i class="bi bi-geo-alt" style="margin-right: 8px; color: #999;"></i><span id="eventLocation"></span></div>
+                </div>
+            </div>
+
+            <div style="padding: 24px;">
+                <div class="row mb-5">
+                    <div class="col-12 col-lg-4 mb-3 mb-lg-0">
+                    <div style="background: linear-gradient(135deg, #e8f5e9 0%, #effaf3 100%); border-radius: 16px; padding: 20px; display: flex; align-items: center; box-shadow: 0 4px 15px rgba(76, 175, 80, 0.1);">
+                        <div style="display: flex; align-items: center; justify-content: center; width: 70px; height: 70px; background: white; border-radius: 16px; margin-right: 20px; flex-shrink: 0; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+                            <i class="bi bi-card-checklist" style="font-size: 32px; color: #2e7d32;"></i>
+                        </div>
+                        <div style="display: flex; flex-direction: column;">
+                            <div style="color: #2e7d32; font-size: 0.95rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Tổng người đăng ký</div>
+                            <h3 id="totalRegistered" class="mb-0" style="color: #1b5e20; font-weight: 800; font-size: 32px; line-height: 1;">0</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-lg-4 mb-3 mb-lg-0">
+                    <div style="background: linear-gradient(135deg, #e3f2fd 0%, #f3f5ff 100%); border-radius: 16px; padding: 20px; display: flex; align-items: center; box-shadow: 0 4px 15px rgba(25, 118, 210, 0.1);">
+                        <div style="display: flex; align-items: center; justify-content: center; width: 70px; height: 70px; background: white; border-radius: 16px; margin-right: 20px; flex-shrink: 0; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+                            <i class="bi bi-people-fill" style="font-size: 32px; color: #1976d2;"></i>
+                        </div>
+                        <div style="display: flex; flex-direction: column;">
+                            <div style="color: #1976d2; font-size: 0.95rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Tổng người hiến</div>
+                            <h3 id="totalDonors" class="mb-0" style="color: #0d47a1; font-weight: 800; font-size: 32px; line-height: 1;">0</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-lg-4">
+                    <div style="background: linear-gradient(135deg, #ffebee 0%, #fff0f2 100%); border-radius: 16px; padding: 20px; display: flex; align-items: center; box-shadow: 0 4px 15px rgba(211, 47, 47, 0.1);">
+                        <div style="display: flex; align-items: center; justify-content: center; width: 70px; height: 70px; background: white; border-radius: 16px; margin-right: 20px; flex-shrink: 0; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+                            <i class="bi bi-heart-pulse-fill" style="font-size: 32px; color: #d32f2f;"></i>
+                        </div>
+                        <div style="display: flex; flex-direction: column;">
+                            <div style="color: #d32f2f; font-size: 0.95rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Tổng lượng máu (ml)</div>
+                            <h3 id="totalBlood" class="mb-0" style="color: #b71c1c; font-weight: 800; font-size: 32px; line-height: 1;">0</h3>
+                        </div>
+                    </div>
+                </div>
+                </div>
+
+                <div class="mb-5">
+                    <h6 style="font-size: 1.1rem; color: #000000; font-weight: 600; margin-bottom: 16px;">
+                        <i class="bi bi-file-text" style="margin-right: 8px; color: #666;"></i>Chi tiết theo nhóm máu
+                    </h6>
+                    <div id="bloodGroupsContainer" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;">
+                    </div>
+                </div>
+
+                <div>
+                    <h6 style="font-size: 1.1rem; color: #000000; font-weight: 600; margin-bottom: 12px;">
+                        <i class="bi bi-list-check" style="margin-right: 8px; color: #000000;"></i>Danh sách người đã đăng ký
+                    </h6>
+                    <div style="border-radius: 10px; overflow: hidden; border: 1px solid #e8e8e8;">
+                        <div class="table-responsive">
+                            <table class="table table-sm mb-0" style="font-size: 0.85rem;">
+                                <thead>
+                                    <tr>
+                                        <th class="py-3" style="background-color: #F4F7F9; border-bottom: 1px solid #e8e8e8; color: #001a33; font-weight: 600; letter-spacing: 0.3px;"><i class="bi bi-person" style="margin-right: 6px; font-size: 1.05rem;"></i>Họ và tên</th>
+                                        <th class="py-3" style="background-color: #F4F7F9; border-bottom: 1px solid #e8e8e8; color: #001a33; font-weight: 600; letter-spacing: 0.3px;"><i class="bi bi-telephone" style="margin-right: 6px; font-size: 1.05rem;"></i>SDT</th>
+                                        <th class="py-3" style="background-color: #F4F7F9; border-bottom: 1px solid #e8e8e8; color: #001a33; font-weight: 600; letter-spacing: 0.3px;"><i class="bi bi-clock" style="margin-right: 6px; font-size: 1.05rem;"></i>Khung giờ</th>
+                                        <th class="py-3" style="background-color: #F4F7F9; border-bottom: 1px solid #e8e8e8; color: #001a33; font-weight: 600; letter-spacing: 0.3px;"><i class="bi bi-info-circle" style="margin-right: 6px; font-size: 1.05rem;"></i>Trạng thái</th>
+                                        <th class="py-3" style="background-color: #F4F7F9; border-bottom: 1px solid #e8e8e8; color: #001a33; font-weight: 600; letter-spacing: 0.3px;"><i class="bi bi-calendar-event" style="margin-right: 6px; font-size: 1.05rem;"></i>Ngày đăng ký</th>
+                                        <th class="py-3" style="background-color: #F4F7F9; border-bottom: 1px solid #e8e8e8; color: #001a33; font-weight: 600; letter-spacing: 0.3px;"><i class="bi bi-heart" style="margin-right: 6px; font-size: 1.05rem;"></i>Lượng máu</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="donorsTableBody" style="background: white;">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        initializeEventsList();
+    });
+
+    let allEvents = [];
+
+    function initializeEventsList() {
+        const eventsList = document.getElementById('eventsList');
+        eventsList.innerHTML = '';
+
+        @if(ViewBag.CompletedEvents != null)
+        {
+            foreach(var evt in ViewBag.CompletedEvents)
+            {
+                var startDate = evt.thoiGianBatDau?.ToString("dd/M/yyyy") ?? "N/A";
+                var endDate = evt.thoiGianKetThuc?.ToString("dd/M/yyyy") ?? "N/A";
+                var safeName = evt.tenSuKien?.Replace("'", "\\'") ?? "";
+                <text>
+                allEvents.push({
+                    maSuKien: '@evt.maSuKien',
+                    tenSuKien: '@Html.Raw(safeName)',
+                    startDate: '@startDate',
+                    endDate: '@endDate',
+                    trangThai: '@Html.Raw(evt.trangThai)'
+                });
+                </text>
+            }
+        }
+
+        const tabs = document.querySelectorAll('.event-tab');
+        tabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                tabs.forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                renderEventList(this.getAttribute('data-status'));
+            });
+        });
+
+        renderEventList(document.querySelector('.event-tab.active').getAttribute('data-status'));
+    }
+
+    function renderEventList(status) {
+        const eventsList = document.getElementById('eventsList');
+        eventsList.innerHTML = '';
+        
+        const filteredEvents = allEvents.filter(e => e.trangThai === status);
+        
+        if (filteredEvents.length === 0) {
+            eventsList.innerHTML = `
+                <div class="text-center text-muted p-4">
+                    <i class="bi bi-inbox" style="font-size: 2rem; color: #ccc;"></i>
+                    <p class="mt-2">Không có sự kiện nào</p>
+                </div>
+            `;
+            document.getElementById('reportContainer').style.display = 'none';
+            return;
+        }
+
+        filteredEvents.forEach((evt, index) => {
+            const eventItem = document.createElement('div');
+            eventItem.id = 'event-item-' + evt.maSuKien;
+            eventItem.className = 'event-item';
+            eventItem.innerHTML = `
+                <div class="event-name">${evt.tenSuKien}</div>
+                <div class="event-date">${evt.startDate} - ${evt.endDate}</div>
+            `;
+            eventItem.addEventListener('click', function() {
+                selectEvent(evt.maSuKien);
+            });
+            eventsList.appendChild(eventItem);
+
+            if (index === 0) {
+                selectEvent(evt.maSuKien);
+            }
+        });
+    }
+
+    function selectEvent(eventId) {
+        const allItems = document.querySelectorAll('.event-item');
+        allItems.forEach(item => {
+            item.classList.remove('active');
+        });
+
+        const selectedItem = document.getElementById('event-item-' + eventId);
+        if (selectedItem) {
+            selectedItem.classList.add('active');
+        }
+
+        loadReport(eventId);
+    }
+
+    function loadReport(eventId) {
+        const container = document.getElementById('reportContainer');
+        
+        if (!eventId) {
+            container.style.display = 'none';
+            return;
+        }
+        
+        fetch('/Doctor/GetEventReport?maSuKien=' + eventId)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    container.style.display = 'block';
+                    
+                    document.getElementById('eventName').textContent = data.eventInfo.tenSuKien;
+                    document.getElementById('eventTime').innerHTML = `<strong>${data.eventInfo.thoiGian}</strong>`;
+                    document.getElementById('eventLocation').innerHTML = `<strong>${data.eventInfo.diaDiem}</strong>`;
+                    
+                    document.getElementById('totalRegistered').textContent = data.tongNguoiDangKy;
+                    document.getElementById('totalDonors').textContent = data.tongNguoiHien;
+                    document.getElementById('totalBlood').textContent = data.tongLuongMau;
+                    
+                    const bloodContainer = document.getElementById('bloodGroupsContainer');
+                    bloodContainer.innerHTML = '';
+                    if (data.bloodGroups.length === 0) {
+                        bloodContainer.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: #999; padding: 20px;">Chưa có dữ liệu nhóm máu</div>';
+                    } else {
+                        data.bloodGroups.forEach(bg => {
+                            const bgCard = `
+                                <div style="background: white; border-radius: 12px; padding: 16px; text-align: center; border: 1px solid #e0e0e0; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);">
+                                    <div style="background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%); display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 12px; margin: 0 auto 12px; box-shadow: 0 2px 6px rgba(211, 47, 47, 0.15);">
+                                        <span style="font-size: 20px; color: #c62828; font-weight: 800;">${bg.nhomMau}</span>
+                                    </div>
+                                    <div style="font-size: 20px; color: #000000; font-weight: 800; margin-bottom: 2px;">${bg.luongMau}</div>
+                                    <div style="color: #666; font-size: 13px; font-weight: 600;">ml</div>
+                                </div>
+                            `;
+                            bloodContainer.innerHTML += bgCard;
+                        });
+                    }
+                    
+                    const tableBody = document.getElementById('donorsTableBody');
+                    tableBody.innerHTML = '';
+                    if (data.registrations.length === 0) {
+                        tableBody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: #000000; padding: 20px;">Không có dữ liệu người đăng ký</td></tr>';
+                    } else {
+                        data.registrations.forEach(reg => {
+                            const luongMauHtml = reg.luongMau > 0 ? reg.luongMau + ' ml' : '<span class="text-secondary">Chưa hiến</span>';
+                            const row = `
+                                <tr style="border-bottom: 1px solid #f0f0f0;">
+                                    <td class="py-3" style="color: #000000; font-weight: 600;">${reg.hoTen}</td>
+                                    <td class="py-3" style="color: #000000;">${reg.soDienThoai}</td>
+                                    <td class="py-3" style="color: #000000;">${reg.khungGio}</td>
+                                    <td class="py-3" style="color: #000000;">${reg.trangThai}</td>
+                                    <td class="py-3" style="color: #000000; font-size: 0.85rem;">${reg.ngayDangKy}</td>
+                                    <td class="py-3" style="color: #000000;">${luongMauHtml}</td>
+                                </tr>
+                            `;
+                            tableBody.innerHTML += row;
+                        });
+                    }
+                } else {
+                    alert('Lỗi: ' + data.message);
+                    container.style.display = 'none';
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert('Không thể kết nối lấy dữ liệu');
+                container.style.display = 'none';
+            });
+    }
+</script>

@@ -1,0 +1,290 @@
+@model List<QuanLyHienMau.Models.Entities.ToKhaiSucKhoe>
+
+@{
+    ViewData["Title"] = "Lịch hiến máu - Hồ sơ Donor";
+    Layout = "_LayoutDonor";
+}
+
+<link rel="stylesheet" href="~/css/donor-dashboard.css" asp-append-version="true" />
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<div class="donor-container">
+    <!-- Sidebar -->
+    <div class="donor-sidebar">
+        <h2 class="px-3 mb-4">
+            <i class="bi bi-person-circle me-2"></i>Hồ sơ
+        </h2>
+        <a href="@Url.Action("Index", "Donor")" class="menu-item">
+            <i class="bi bi-graph-up"></i>Tổng quan
+        </a>
+        <a href="@Url.Action("DonationSchedule", "Donor")" class="menu-item active">
+            <i class="bi bi-calendar"></i>Lịch hiến máu
+        </a>
+        <a href="@Url.Action("DonationHistory", "Donor")" class="menu-item">
+            <i class="bi bi-clock-history"></i>Lịch sử
+        </a>
+        <a href="@Url.Action("Profile", "Donor")" class="menu-item">
+            <i class="bi bi-person"></i>Thông tin cá nhân
+        </a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="donor-content">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <h1 style="font-size: 2rem; font-weight: 700; color: #003366;" class="mb-0">
+                <i class="bi bi-calendar-check me-2"></i>Lịch đăng ký hiến máu
+            </h1>
+            <div>
+                <form id="purgeForm" asp-action="PurgePastBookings" method="post" style="display:inline;">
+                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="confirmPurge()">
+                        <i class="bi bi-trash me-1"></i>Xóa lịch đã qua
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        @if (ViewBag.ExpiredBookings != null && ((List<QuanLyHienMau.Models.Entities.ToKhaiSucKhoe>)ViewBag.ExpiredBookings).Count > 0)
+        {
+            var expired = (List<QuanLyHienMau.Models.Entities.ToKhaiSucKhoe>)ViewBag.ExpiredBookings;
+            <div class="alert alert-warning">
+                <strong>Lưu ý:</strong> Hệ thống tìm thấy @expired.Count tờ khai "đã qua" (khung thời gian đã kết thúc). Nếu bạn vừa đăng ký và không thấy trong danh sách, có thể khung giờ đó đã kết thúc hoặc bị lưu với thời gian kết thúc trước hiện tại.
+                <details>
+                    <summary>Chi tiết tờ khai đã qua</summary>
+                    <ul>
+                        @foreach (var e in expired.Take(5))
+                        {
+                            <li>@e.maToKhai - Khung: @(e.KhungThoiGian?.thoiGianMo?.ToString("dd/MM/yyyy HH:mm") ?? "-") → @(e.KhungThoiGian?.thoiGianDong?.ToString("dd/MM/yyyy HH:mm") ?? "-")</li>
+                        }
+                    </ul>
+                </details>
+            </div>
+        }
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <script>
+                document.addEventListener('DOMContentLoaded', function() {
+                    Swal.fire({
+                        title: 'Thành công!',
+                        text: '@Html.Raw(TempData["SuccessMessage"])',
+                        icon: 'success',
+                        confirmButtonColor: '#28a745'
+                    });
+                });
+            </script>
+        }
+
+        <div class="card shadow-sm border-0 rounded-3">
+            <div class="card-body p-0">
+                @if (Model != null && Model.Count > 0)
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="px-4 py-3"><i class="bi bi-calendar-event me-2 text-primary"></i>Sự kiện</th>
+                                    <th class="py-3"><i class="bi bi-geo-alt-fill me-2 text-danger"></i>Địa điểm</th>
+                                    <th class="py-3"><i class="bi bi-calendar-date me-2 text-success"></i>Ngày hiến</th>
+                                    <th class="py-3"><i class="bi bi-clock me-2 text-info"></i>Khung giờ</th>
+                                    <th class="py-3"><i class="bi bi-info-circle-fill me-2 text-warning"></i>Trạng thái</th>
+                                    <th class="px-4 py-3"><i class="bi bi-heart-pulse-fill me-2 text-danger"></i>Chi tiết sức khỏe</th>
+                                    <th class="px-4 py-3 text-end"><i class="bi bi-gear-fill me-2 text-secondary"></i>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    var suKien = item.KhungThoiGian?.SuKienHienMau;
+                                    var khung = item.KhungThoiGian;
+                                    var isPast = khung?.thoiGianDong != null && khung.thoiGianDong < DateTime.Now;
+                                    var isOngoing = khung?.thoiGianMo != null && khung?.thoiGianDong != null && khung.thoiGianMo <= DateTime.Now && khung.thoiGianDong > DateTime.Now;
+                                    var uniqueId = "health-" + item.maToKhai;
+                                    
+                                    <tr>
+                                        <td class="px-4 py-3 text-dark">
+                                            <i class="bi bi-bookmark-star-fill text-primary me-1 small"></i> @(suKien?.tenSuKien ?? "Không xác định")
+                                        </td>
+                                        <td class="py-3">
+                                            <i class="bi bi-hospital text-danger me-1 small"></i> @(suKien?.benhVienToChuc ?? "Chưa cập nhật")
+                                        </td>
+                                        <td class="py-3">
+                                            <i class="bi bi-calendar-check text-success me-1 small"></i> @(khung?.thoiGianMo?.ToString("dd/MM/yyyy"))
+                                        </td>
+                                        <td class="py-3">
+                                            <i class="bi bi-stopwatch text-info me-1 small"></i>
+                                            @(khung?.thoiGianMo?.ToString("HH:mm")) - @(khung?.thoiGianDong?.ToString("HH:mm"))
+                                        </td>
+                                        <td class="py-3 text-dark">
+                                            @if (isPast)
+                                            {
+                                                <span><i class="bi bi-hourglass-bottom text-dark me-1 small"></i> Đã qua</span>
+                                            }
+                                            else if (isOngoing)
+                                            {
+                                                <span><i class="bi bi-play-circle-fill text-warning me-1 small"></i> Đang diễn ra</span>
+                                            }
+                                            else
+                                            {
+                                                <span><i class="bi bi-check-circle text-dark me-1 small"></i> Đã nộp</span>
+                                            }
+                                        </td>
+                                        <td class="py-3">
+                                            <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#@uniqueId" aria-expanded="false">
+                                                <i class="bi bi-eye me-1"></i>Xem chi tiết
+                                            </button>
+                                        </td>
+                                        <td class="px-4 py-3 text-end">
+                                            @if (!isPast)
+                                            {
+                                                <div class="d-flex justify-content-end gap-2">
+                                                    <a href="@Url.Action("HealthDeclaration", "Donor", new { maSuKien = suKien?.maSuKien })" class="btn btn-sm btn-outline-info">
+                                                        <i class="bi bi-pencil-square me-1"></i>Cập nhật
+                                                    </a>
+                                                    <form id="cancelForm_@item.maToKhai" asp-action="CancelBooking" method="post" style="display:inline;">
+                                                        <input type="hidden" name="maToKhai" value="@item.maToKhai" />
+                                                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="confirmCancel('@item.maToKhai')">
+                                                            <i class="bi bi-x-circle me-1"></i>Hủy
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            }
+                                        </td>
+                                    </tr>
+                                    <!-- Collapsible Health Details Row -->
+                                    <tr class="collapse" id="@uniqueId">
+                                        <td colspan="7" class="p-3 bg-light">
+                                            <div class="card border-0 shadow-sm" style="border-radius: 8px;">
+                                                <div class="card-header text-white py-2" style="background-color: #0056b3; border-radius: 8px 8px 0 0;">
+                                                    <h6 class="mb-0 fw-bold"><i class="bi bi-file-earmark-medical me-2"></i>CHI TIẾT TỜ KHAI BÁO SỨC KHỎE</h6>
+                                                </div>
+                                                <div class="card-body p-4">
+                                                    <div class="row mb-4">
+                                                        <div class="col-12">
+                                                            <h6 class="fw-bold pb-2" style="color: #0056b3; border-bottom: 2px solid #dee2e6;">I. THÔNG TIN ĐĂNG KÝ</h6>
+                                                        </div>
+                                                        <div class="col-md-6 mb-2 mt-2">
+                                                            <span class="text-muted">Mã tờ khai:</span> <strong class="text-dark">@item.maToKhai</strong>
+                                                        </div>
+                                                        <div class="col-md-6 mb-2 mt-2">
+                                                            <span class="text-muted">Thời gian nộp:</span> <strong class="text-dark">@(item.ngayKhai?.ToString("dd/MM/yyyy HH:mm") ?? "Chưa rõ")</strong>
+                                                        </div>
+                                                        <div class="col-md-6 mb-2">
+                                                            <span class="text-muted">Sự kiện:</span> <strong class="text-dark">@(suKien?.tenSuKien ?? "Chưa cập nhật")</strong>
+                                                        </div>
+                                                        <div class="col-md-6 mb-2">
+                                                            <span class="text-muted">Địa điểm:</span> <strong class="text-dark">@(suKien?.benhVienToChuc ?? "Chưa cập nhật")</strong>
+                                                        </div>
+                                                        <div class="col-md-6 mb-2">
+                                                            <span class="text-muted">Ngày hiến:</span> <strong class="text-dark">@(khung?.thoiGianMo?.ToString("dd/MM/yyyy"))</strong>
+                                                        </div>
+                                                        <div class="col-md-6 mb-2">
+                                                            <span class="text-muted">Khung giờ:</span> <strong class="text-dark">@(khung?.thoiGianMo?.ToString("HH:mm")) - @(khung?.thoiGianDong?.ToString("HH:mm"))</strong>
+                                                        </div>
+                                                    </div>
+
+                                                <div class="row mb-4">
+                                                    <div class="col-12">
+                                                        <h6 class="fw-bold pb-2" style="color: #0056b3; border-bottom: 2px solid #dee2e6;">II. CHỈ SỐ CƠ THỂ</h6>
+                                                    </div>
+                                                    <div class="col-md-6 mb-2 mt-2">
+                                                        <span class="text-muted">Chiều cao:</span> <strong class="text-dark">@(item.Donor?.chieuCao?.ToString() ?? "--") cm</strong>
+                                                    </div>
+                                                    <div class="col-md-6 mb-2 mt-2">
+                                                        <span class="text-muted">Cân nặng:</span> <strong class="text-dark">@(item.Donor?.CanNang?.ToString() ?? "--") kg</strong>
+                                                    </div>
+                                                </div>
+
+                                                    <div class="row">
+                                                        <div class="col-12">
+                                                        <h6 class="fw-bold pb-2" style="color: #0056b3; border-bottom: 2px solid #dee2e6;">III. CÂU HỎI SỨC KHỎE</h6>
+                                                        </div>
+                                                        <div class="col-12 mt-2">
+                                                            <table class="table table-bordered table-sm mb-0">
+                                                                <thead class="table-light">
+                                                                    <tr>
+                                                                        <th>Nội dung câu hỏi</th>
+                                                                        <th class="text-center" style="width: 120px;">Trạng thái</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody>
+                                                                    <tr>
+                                                                        <td><strong>1.</strong> Hôm nay bạn có khỏe không?</td>
+                                                                        <td class="text-center"><span style="border: 1px solid #dc3545; color: #dc3545; padding: 2px 8px; border-radius: 4px; font-weight: 600; font-size: 0.85rem;">@(item.cau1 == true ? "Có" : "Không")</span></td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td><strong>2.</strong> Hôm qua bạn có uống rượu, bia hoặc thức khuya không?</td>
+                                                                        <td class="text-center"><span style="border: 1px solid #dc3545; color: #dc3545; padding: 2px 8px; border-radius: 4px; font-weight: 600; font-size: 0.85rem;">@(item.cau2 == true ? "Có" : "Không")</span></td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td><strong>3.</strong> Bạn có bị sốt, ho, đau họng hoặc cảm cúm không?</td>
+                                                                        <td class="text-center"><span style="border: 1px solid #dc3545; color: #dc3545; padding: 2px 8px; border-radius: 4px; font-weight: 600; font-size: 0.85rem;">@(item.cau3 == true ? "Có" : "Không")</span></td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td><strong>4.</strong> Bạn có bị đau đầu, chóng mặt hoặc buồn nôn không?</td>
+                                                                        <td class="text-center"><span style="border: 1px solid #dc3545; color: #dc3545; padding: 2px 8px; border-radius: 4px; font-weight: 600; font-size: 0.85rem;">@(item.cau4 == true ? "Có" : "Không")</span></td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td><strong>5.</strong> Bạn có đang uống thuốc hoặc điều trị bệnh gì không?</td>
+                                                                        <td class="text-center"><span style="border: 1px solid #dc3545; color: #dc3545; padding: 2px 8px; border-radius: 4px; font-weight: 600; font-size: 0.85rem;">@(item.cau5 == true ? "Có" : "Không")</span></td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-5 text-muted">
+                        <i class="bi bi-calendar-x fs-1 d-block mb-3"></i>
+                        <h5>Bạn chưa có lịch đăng ký hiến máu nào</h5>
+                        <a href="@Url.Action("Index", "Donor")" class="btn btn-primary mt-3">Đăng ký ngay</a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function confirmCancel(maToKhai) {
+        Swal.fire({
+            title: 'Xác nhận hủy lịch?',
+            text: "Bạn có chắc chắn muốn hủy lịch đăng ký hiến máu này? Hành động này không thể hoàn tác!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc3545',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Đồng ý, hủy lịch!',
+            cancelButtonText: 'Đóng'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                document.getElementById('cancelForm_' + maToKhai).submit();
+            }
+        });
+    }
+
+    function confirmPurge() {
+        Swal.fire({
+            title: 'Xác nhận xóa tất cả lịch đã qua?',
+            text: "Hành động này sẽ xóa vĩnh viễn tất cả lịch đã qua của bạn khỏi hệ thống.",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc3545',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Đồng ý, xóa!',
+            cancelButtonText: 'Hủy'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                document.getElementById('purgeForm').submit();
+            }
+        });
+    }
+</script>

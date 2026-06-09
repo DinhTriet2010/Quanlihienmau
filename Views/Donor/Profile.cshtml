@@ -1,0 +1,294 @@
+@model Donor
+
+@{
+    ViewData["Title"] = "Hồ sơ cá nhân - Hồ sơ Donor";
+    Layout = "_LayoutDonor";
+}
+
+<link rel="stylesheet" href="~/css/donor-dashboard.css" asp-append-version="true" />
+
+<div class="donor-container">
+    <!-- Sidebar -->
+    <div class="donor-sidebar">
+        <h2 class="px-3 mb-4">
+            <i class="bi bi-person-circle me-2"></i>Hồ sơ
+        </h2>
+        <a href="@Url.Action("Index", "Donor")" class="menu-item">
+            <i class="bi bi-graph-up"></i>Tổng quan
+        </a>
+        <a href="@Url.Action("DonationSchedule", "Donor")" class="menu-item">
+            <i class="bi bi-calendar"></i>Lịch hiến máu
+        </a>
+        <a href="@Url.Action("DonationHistory", "Donor")" class="menu-item">
+            <i class="bi bi-clock-history"></i>Lịch sử
+        </a>
+        <a href="@Url.Action("Profile", "Donor")" class="menu-item active">
+            <i class="bi bi-person"></i>Thông tin cá nhân
+        </a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="donor-content">
+        <h1 class="mb-4" style="font-size: 2rem; font-weight: 700; color: #003366;">
+            <i class="bi bi-person-vcard me-2"></i>Hồ sơ cá nhân
+        </h1>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        @if (Model != null && Model.User != null)
+        {
+            <form asp-action="UpdateProfile" method="post" class="profile-card" id="profileForm">
+                <div class="profile-header">
+                    <div class="profile-avatar">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+                    <div class="profile-info">
+                        <h2>@Model.User.hoTen</h2>
+                        <p><i class="bi bi-envelope me-2"></i>@Model.User.tenDangNhap</p>
+                        <p><i class="bi bi-telephone me-2"></i>@Model.User.soDienThoai</p>
+                    </div>
+                </div>
+
+                <div class="profile-fields">
+                    <div class="field-group">
+                        <label><i class="bi bi-person-badge me-2 text-primary"></i>Họ và tên</label>
+                        <div class="field-value view-mode">@Model.User.hoTen</div>
+                        <div class="field-value edit-mode" style="display:none;">
+                            <input type="text" name="hoTen" class="form-control" value="@Model.User.hoTen" required />
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label><i class="bi bi-envelope me-2" style="color: #6f42c1;"></i>Email</label>
+                        <div class="field-value view-mode">@Model.User.tenDangNhap</div>
+                        <div class="field-value edit-mode" style="display:none;">
+                            <input type="email" name="email" class="form-control" value="@Model.User.tenDangNhap" required />
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label><i class="bi bi-card-text me-2 text-secondary"></i>CCCD/CMND</label>
+                        <div class="field-value view-mode">@Model.User.cccd</div>
+                        <div class="field-value edit-mode" style="display:none;">
+                            <input type="text" name="cccd" class="form-control" value="@Model.User.cccd" required maxlength="12" />
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label><i class="bi bi-calendar-date me-2 text-success"></i>Ngày sinh</label>
+                        <div class="field-value view-mode">@Model.User.ngaySinh.ToString("dd/MM/yyyy")</div>
+                        <div class="field-value edit-mode" style="display:none;">
+                            <input type="date" name="ngaySinh" class="form-control" value="@Model.User.ngaySinh.ToString("yyyy-MM-dd")" required />
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label><i class="bi bi-gender-ambiguous me-2 text-info"></i>Giới tính</label>
+                        <div class="field-value view-mode">@(Model.User.gioiTinh ? "Nam" : "Nữ")</div>
+                        <div class="field-value edit-mode" style="display:none;">
+                            <select name="gioiTinh" class="form-select">
+                                <option value="true" selected="@(Model.User.gioiTinh)">Nam</option>
+                                <option value="false" selected="@(!Model.User.gioiTinh)">Nữ</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label><i class="bi bi-telephone me-2 text-warning"></i>Số điện thoại</label>
+                        <div class="field-value view-mode">@Model.User.soDienThoai</div>
+                        <div class="field-value edit-mode" style="display:none;">
+                            <input type="tel" name="soDienThoai" class="form-control" value="@Model.User.soDienThoai" required />
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label><i class="bi bi-geo-alt me-2 text-danger"></i>Địa chỉ</label>
+                        <div class="field-value view-mode">@(Model.User.diaChi ?? "Chưa cập nhật")</div>
+                        <div class="field-value edit-mode" style="display:none;">
+                            <input type="text" name="diaChi" class="form-control" value="@Model.User.diaChi" placeholder="Nhập địa chỉ của bạn" />
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label><i class="bi bi-droplet-half me-2 text-danger"></i>Nhóm máu</label>
+                        <div class="field-value view-mode">
+                            @if(!string.IsNullOrEmpty(Model.nhomMau)) {
+                                <span style="color: #10b981; font-weight: 600;">
+                                    <i class="bi bi-droplet-fill me-1"></i>@Model.nhomMau
+                                </span>
+                            } else {
+                                <span>Chưa rõ</span>
+                            }
+                        </div>
+                        <div class="field-value edit-mode" style="display:none;">
+                            <input type="hidden" name="nhomMau" value="@Model.nhomMau" />
+                            <div class="form-control" style="background-color: #e9ecef; color: #6c757d;">
+                                @(string.IsNullOrEmpty(Model.nhomMau) ? "Chưa rõ" : Model.nhomMau)
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label><i class="bi bi-arrows-vertical me-2 text-muted"></i>Chiều cao</label>
+                        <div class="field-value view-mode">@(Model.chieuCao?.ToString() ?? "--") cm</div>
+                        <div class="field-value edit-mode" style="display:none;">
+                            <div class="input-group">
+                                <input type="number" name="chieuCao" class="form-control" value="@Model.chieuCao" step="0.1" />
+                                <span class="input-group-text">cm</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label><i class="bi bi-speedometer2 me-2 text-muted"></i>Cân nặng</label>
+                        <div class="field-value view-mode">@(Model.CanNang?.ToString() ?? "--") kg</div>
+                        <div class="field-value edit-mode" style="display:none;">
+                            <div class="input-group">
+                                <input type="number" name="CanNang" class="form-control" value="@Model.CanNang" step="0.1" />
+                                <span class="input-group-text">kg</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="field-group edit-mode" style="display:none;">
+                        <label><i class="bi bi-shield-lock me-2 text-muted"></i>Mật khẩu hiện tại</label>
+                        <div class="field-value">
+                            <div class="input-group">
+                                <input type="password" id="matKhauHienTai" name="matKhauHienTai" class="form-control" placeholder="Để trống nếu không đổi">
+                                <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('matKhauHienTai', 'toggleCurrentIcon')">
+                                    <i class="bi bi-eye" id="toggleCurrentIcon"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="field-group edit-mode" style="display:none;">
+                        <label><i class="bi bi-shield-check me-2 text-muted"></i>Mật khẩu mới</label>
+                        <div class="field-value">
+                            <div class="input-group">
+                                <input type="password" id="matKhauMoi" name="matKhauMoi" class="form-control" placeholder="Nhập mật khẩu mới">
+                                <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('matKhauMoi', 'toggleNewIcon')">
+                                    <i class="bi bi-eye" id="toggleNewIcon"></i>
+                                </button>
+                            </div>
+                            <small class="text-muted d-block mt-1" style="font-size: 0.8rem;"><i class="bi bi-info-circle me-1"></i>Tối thiểu 6 ký tự, 1 số, 1 chữ</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="editBtnContainer" style="margin-top: 30px; padding-top: 30px; border-top: 1px solid #dee2e6;">
+                    <button type="button" class="edit-btn" onclick="enableEdit()">
+                        <i class="bi bi-pencil me-2"></i>Chỉnh sửa thông tin
+                    </button>
+                </div>
+                
+                <div id="saveBtnContainer" style="margin-top: 30px; padding-top: 30px; border-top: 1px solid #dee2e6; display: none; text-align: right;">
+                    <button type="button" class="btn btn-secondary me-2" onclick="cancelEdit()">
+                        <i class="bi bi-x-circle me-2"></i>Hủy
+                    </button>
+                    <button type="submit" class="btn btn-primary" style="background-color: #003366; border-color: #003366;">
+                        <i class="bi bi-save me-2"></i>Lưu thay đổi
+                    </button>
+                </div>
+            </form>
+        }
+        else
+        {
+            <div style="text-align: center; padding: 40px; color: #6c757d;">
+                <p>Không tìm thấy thông tin hồ sơ</p>
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+    .profile-fields {
+        display: grid !important;
+        grid-template-columns: repeat(3, 1fr) !important;
+    }
+
+    .field-group {
+        padding: 0 !important;
+        background: transparent !important;
+        border: none !important;
+    }
+
+    .field-value.view-mode {
+        padding: 10px 15px !important;
+        background: #f8f9fa !important;
+        border-radius: 6px !important;
+        border: 1px solid #e9ecef !important;
+        min-height: 45px;
+        display: flex;
+        align-items: center;
+    }
+    
+    @@media (max-width: 992px) {
+        .profile-fields {
+            grid-template-columns: repeat(2, 1fr) !important;
+        }
+    }
+    @@media (max-width: 768px) {
+        .profile-fields {
+            grid-template-columns: 1fr !important;
+        }
+    }
+</style>
+
+<script>
+    function enableEdit() {
+        document.querySelectorAll('.view-mode').forEach(el => el.style.display = 'none');
+        document.querySelectorAll('.edit-mode').forEach(el => el.style.display = 'block');
+        
+        document.getElementById('editBtnContainer').style.display = 'none';
+        document.getElementById('saveBtnContainer').style.display = 'block';
+    }
+
+    function cancelEdit() {
+        document.querySelectorAll('.view-mode').forEach(el => el.style.display = 'block');
+        document.querySelectorAll('.edit-mode').forEach(el => el.style.display = 'none');
+        
+        document.getElementById('editBtnContainer').style.display = 'block';
+        document.getElementById('saveBtnContainer').style.display = 'none';
+    }
+
+    function togglePassword(inputId, iconId) {
+        const passwordInput = document.getElementById(inputId);
+        const toggleIcon = document.getElementById(iconId);
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            toggleIcon.classList.replace('bi-eye', 'bi-eye-slash');
+        } else {
+            passwordInput.type = 'password';
+            toggleIcon.classList.replace('bi-eye-slash', 'bi-eye');
+        }
+    }
+    
+    // Tự động mở form chỉnh sửa nếu có lỗi (ví dụ: đổi mật khẩu sai)
+    document.addEventListener('DOMContentLoaded', function() {
+        @if (TempData["ErrorMessage"] != null) {
+            <text>enableEdit();</text>
+        }
+    });
+
+    document.querySelectorAll('.donor-sidebar .menu-item').forEach(item => {
+        item.addEventListener('click', function() {
+            document.querySelectorAll('.donor-sidebar .menu-item').forEach(m => m.classList.remove('active'));
+            this.classList.add('active');
+        });
+    });
+</script>

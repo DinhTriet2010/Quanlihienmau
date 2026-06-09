@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HCA Hiến máu - ASP.NET Core MVC</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <style>
+        .body-wrapper {
+            position: relative;
+        }
+        .top-bar-greeting {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            margin-left: 265px; /* Đẩy sang phải để tránh Sidebar và dóng hàng với thẻ Thống kê */
+        }
+        @@media (max-width: 768px) {
+            .top-bar-greeting {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="body-wrapper">
+        @if (ViewData["HideTopBar"] as bool? != true)
+        {
+        <!-- Top Bar with User Info -->
+        <div class="top-bar px-4 py-3 border-bottom" style="background-color: white; display: flex; justify-content: space-between; align-items: center;">
+            <div class="top-bar-greeting">
+                <span style="color: #003366; font-size: 1.35rem; font-weight: 500;">
+                    @{
+                        var userId = Context.Session.GetString("UserId");
+                        var fullName = Context.Session.GetString("FullName");
+                    }
+                    @if (!string.IsNullOrEmpty(fullName))
+                    {
+                        <text>Xin chào, <strong>@fullName</strong> 👋</text>
+                    }
+                </span>
+                @if (ViewBag.HasActiveAppointment != null || ViewBag.CanDonate != null || ViewBag.IsBanned != null)
+                {
+                    <div style="font-size: 0.95rem; margin-top: 2px;">
+                        @if (ViewBag.HasActiveAppointment == true)
+                        {
+                            <span class="text-danger fw-bold"><i class="bi bi-exclamation-circle-fill"></i> Bạn đã có lịch hẹn hiến máu</span>
+                        }
+                        else if (ViewBag.IsBanned == true && !string.IsNullOrEmpty(ViewBag.BannedReason))
+                        {
+                            <span class="text-danger fw-bold"><i class="bi bi-exclamation-circle-fill"></i> @ViewBag.BannedReason</span>
+                        }
+                        else if (ViewBag.CanDonate == true)
+                        {
+                            <span class="text-success fw-bold"><i class="bi bi-check-circle-fill"></i> Đủ điều kiện hiến máu</span>
+                        }
+                        else
+                        {
+                            <span class="text-danger fw-bold">
+                                <i class="bi bi-exclamation-circle-fill"></i> Chưa đủ điều kiện hiến máu
+                                @if (ViewBag.DaysRemaining != null && ViewBag.DaysRemaining > 0)
+                                {
+                                    <span>(Còn @ViewBag.DaysRemaining ngày)</span>
+                                }
+                            </span>
+                        }
+                    </div>
+                }
+            </div>
+            
+            <div class="d-flex align-items-center" style="gap: 10px;">
+                @if (!string.IsNullOrEmpty(userId))
+                {
+                    <div class="dropdown">
+                        <button class="btn btn-outline-dark text-decoration-none fw-bold" style="font-size: 0.95rem; border: 1px solid #003366; color: #003366; display: flex; align-items: center; gap: 8px;" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-person-circle" style="font-size: 1.1rem;"></i>
+                            <span>@(fullName ?? "Người dùng")</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <a class="dropdown-item" href="@Url.Action("Profile", "Donor")">
+                                    <i class="bi bi-person me-2"></i>Thông tin cá nhân
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item text-danger" href="@Url.Action("Logout", "Account")">
+                                    <i class="bi bi-box-arrow-right me-2"></i>Đăng xuất
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                }
+                else
+                {
+                    <div class="login fw-bold"> 
+                        <a asp-controller="Account" asp-action="Login" class="btn btn-outline-primary fw-bold" style="font-size: 0.95rem; border-color: #003366; color: #003366;"> 
+                            Đăng nhập <i class="bi bi-box-arrow-in-right ms-2"></i>
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+        }
+
+        <div class="container-fluid p-0">
+            <main role="main">
+                @RenderBody()
+            </main>
+        </div>
+
+        @if (ViewData["HideTopBar"] as bool? != true)
+        {
+        <div class="floating-menu position-fixed top-50 end-0 translate-middle-y me-2 p-2 rounded-circle bg-white shadow" style="z-index: 1000;">
+            <i class="bi bi-droplet text-primary fs-5"></i>
+        </div>
+        }
+
+        <footer class="border-top footer text-muted bg-light mt-4">
+            <div class="container py-3">
+                &copy; 2026 - HCA Hiến máu
+            </div>
+        </footer>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

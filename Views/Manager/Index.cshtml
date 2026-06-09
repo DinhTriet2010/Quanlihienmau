@@ -1,0 +1,781 @@
+@model Manager
+
+@using QuanLyHienMau.Models.Entities
+@using QuanLyHienMau.Models
+
+@{
+    ViewData["Title"] = "Tổng quan - Hồ sơ Manager";
+    Layout = "_LayoutManager";
+}
+
+<link rel="stylesheet" href="~/css/donor-dashboard.css" asp-append-version="true" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<style>
+    .manager-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #e9ecef;
+        margin-bottom: 30px;
+    }
+
+    .manager-header h1 {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: #003366;
+        margin: 0;
+    }
+
+    .event-section {
+        margin-top: 40px;
+    }
+
+    .event-section h2 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #003366;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .btn-add-event {
+        background-color: #dc3545;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 5px;
+        border: none;
+        cursor: pointer;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        transition: background-color 0.3s;
+    }
+
+    .btn-add-event:hover {
+        background-color: #c82333;
+    }
+
+    .event-table {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+    }
+
+    .event-table table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .event-table thead {
+        background-color: #f8f9fa;
+        border-bottom: 2px solid #dee2e6;
+    }
+
+    .event-table th {
+        padding: 15px;
+        text-align: left;
+        font-weight: 600;
+        color: #495057;
+    }
+
+    .event-table td {
+        padding: 15px;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .event-table tbody tr:hover {
+        background-color: #f8f9fa;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .status-upcoming {
+        background-color: #cfe2ff;
+        color: #084298;
+    }
+
+    .status-ongoing {
+        background-color: #d1e7dd;
+        color: #0f5132;
+    }
+
+    .status-completed {
+        background-color: #e2e3e5;
+        color: #383d41;
+    }
+
+    .status-cancelled {
+        background-color: #f8d7da;
+        color: #842029;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 10px;
+    }
+
+    .btn-edit, .btn-delete {
+        width: 36px;
+        height: 36px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        transition: all 0.3s;
+    }
+
+    .btn-edit {
+        background-color: #28a745;
+        color: white;
+    }
+
+    .btn-edit:hover {
+        background-color: #218838;
+    }
+
+    .btn-delete {
+        background-color: #dc3545;
+        color: white;
+    }
+
+    .btn-delete:hover {
+        background-color: #c82333;
+    }
+
+    .no-events {
+        text-align: center;
+        padding: 40px;
+        color: #6c757d;
+    }
+
+    .no-events i {
+        font-size: 3rem;
+        color: #dee2e6;
+        margin-bottom: 10px;
+    }
+
+    .filter-btn {
+        border: 2px solid #dee2e6;
+        padding: 8px 16px;
+        border-radius: 5px;
+        transition: all 0.3s;
+        font-weight: 600;
+    }
+
+    .filter-btn:hover {
+        border-color: #0d6efd;
+        color: #0d6efd;
+    }
+
+    .filter-btn.active {
+        background-color: #0d6efd;
+        color: white;
+        border-color: #0d6efd;
+    }
+
+</style>
+
+<!-- Dashboard Overview Section -->
+<div style="margin-bottom: 30px;">
+    <h2 style="font-size: 1.8rem; font-weight: 700; color: #003366; margin: 0 0 5px 0;"><i class="bi bi-grid-fill me-2"></i>Tổng quan Hệ thống</h2>
+    <p style="color: #6c757d; margin: 0; font-size: 1rem;">Quản lí và theo dõi hoạt động hiến máu</p>
+</div>
+
+        <!-- Stats Cards -->
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div class="stat-card-icon heart">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <h3>Tổng người hiến</h3>
+                        <p class="number">@ViewBag.Stats?.TotalDonors</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div class="stat-card-icon blood">
+                        <i class="bi bi-person-badge-fill"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <h3>Tổng bác sĩ</h3>
+                        <p class="number">@ViewBag.Stats?.TotalStaff</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div class="stat-card-icon blood-type">
+                        <i class="bi bi-calendar-event-fill"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <h3>Tổng sự kiện</h3>
+                        <p class="number">@ViewBag.Stats?.TotalEvents</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Event Management Section -->
+        <div class="event-section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2>
+                    <i class="bi bi-calendar-event"></i>Quản lí Sự kiện
+                </h2>
+                <button class="btn-add-event" onclick="openAddEventModal()">
+                    <i class="bi bi-plus-circle"></i>Thêm sự kiện
+                </button>
+            </div>
+
+            <!-- Filter Buttons -->
+            <div style="display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap;">
+                <button class="btn btn-outline-info filter-btn active" onclick="filterEvents('Sắp diễn ra')" data-filter="Sắp diễn ra">
+                    <i class="bi bi-hourglass-start me-2"></i>Sắp diễn ra
+                </button>
+                <button class="btn btn-outline-success filter-btn" onclick="filterEvents('Đang diễn ra')" data-filter="Đang diễn ra">
+                    <i class="bi bi-play-circle me-2"></i>Đang diễn ra
+                </button>
+                <button class="btn btn-outline-secondary filter-btn" onclick="filterEvents('Đã kết thúc')" data-filter="Đã kết thúc">
+                    <i class="bi bi-check-circle me-2"></i>Đã kết thúc
+                </button>
+            </div>
+
+            <div class="event-table">
+                <table id="eventsTable">
+                    <thead>
+                        <tr>
+                            <th><i class="bi bi-card-text" style="margin-right: 5px;"></i>Tên sự kiện</th>
+                            <th><i class="bi bi-clock" style="margin-right: 5px;"></i>Thời gian diễn ra</th>
+                            <th><i class="bi bi-geo-alt" style="margin-right: 5px;"></i>Địa điểm</th>
+                            <th><i class="bi bi-person-check" style="margin-right: 5px;"></i>Thống kê tham gia</th>
+                            <th><i class="bi bi-info-circle" style="margin-right: 5px;"></i>Trạng thái</th>
+                            <th><i class="bi bi-gear" style="margin-right: 5px;"></i>Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody id="eventsList">
+                        @if (ViewBag.Events != null && ViewBag.Events.Count > 0)
+                        {
+                            @foreach (var evt in ViewBag.Events)
+                            {
+                                var registeredCountDict = ViewBag.RegisteredCountDict as Dictionary<string, int>;
+                                int participantCount = registeredCountDict != null && registeredCountDict.ContainsKey(evt.maSuKien) ? registeredCountDict[evt.maSuKien] : 0;
+                                
+                                var acceptedCountDict = ViewBag.AcceptedCountDict as Dictionary<string, int>;
+                                int acceptedCount = acceptedCountDict != null && acceptedCountDict.ContainsKey(evt.maSuKien) ? acceptedCountDict[evt.maSuKien] : 0;
+
+                                var donatedCountDict = ViewBag.DonatedCountDict as Dictionary<string, int>;
+                                int donatedCount = donatedCountDict != null && donatedCountDict.ContainsKey(evt.maSuKien) ? donatedCountDict[evt.maSuKien] : 0;
+                                
+                                <tr data-id="@evt.maSuKien" data-status="@evt.trangThai" class="event-row" style="@(evt.trangThai == "Sắp diễn ra" ? "" : "display: none;")">
+                                    <td style="font-weight: bold; color: #000000;">@evt.tenSuKien</td>
+                                    <td style="font-weight: bold; color: #000000;">@evt.thoiGianBatDau?.ToString("dd/MM/yyyy") - @evt.thoiGianKetThuc?.ToString("dd/MM/yyyy")</td>
+                                    <td>
+                                        <div style="font-weight: bold; color: #000000;">@evt.benhVienToChuc</div>
+                                        <div style="font-size: 0.85rem; color: #6c757d; margin-top: 5px;">
+                                            <i class="bi bi-building" style="margin-right: 3px;"></i>ĐVTC: Bệnh Viện Trung Ương Đà Nẵng
+                                        </div>
+                                    </td>
+                                    <td>
+                                        @if (evt.trangThai == "Sắp diễn ra")
+                                        {
+                                            <strong style="color: #000000;">@participantCount người đăng ký</strong>
+                                        }
+                                        else if (evt.trangThai == "Đang diễn ra")
+                                        {
+                                            <strong style="color: #000000;">Tiếp nhận @acceptedCount / @participantCount đăng ký</strong>
+                                        }
+                                        else if (evt.trangThai == "Đã kết thúc")
+                                        {
+                                            <strong style="color: #000000;">@donatedCount người đã hiến</strong>
+                                        }
+                                        else
+                                        {
+                                            <strong style="color: #000000;">@participantCount người đăng ký</strong>
+                                        }
+                                    </td>
+                                    <td>
+                                        <span class="status-badge @GetStatusClass(evt.trangThai)">
+                                            @evt.trangThai
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            @if (evt.trangThai == "Sắp diễn ra")
+                                            {
+                                                <button class="btn-edit" onclick="editEvent('@evt.maSuKien')" title="Chỉnh sửa">
+                                                    <i class="bi bi-pencil"></i>
+                                                </button>
+                                            }
+                                            <button class="btn-delete" onclick="deleteEvent('@evt.maSuKien')" title="Xóa">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="6">
+                                    <div class="no-events">
+                                        <i class="bi bi-calendar-x"></i>
+                                        <p>Chưa có sự kiện nào</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Top Donors / Bảng Tuyên Dương Section -->
+        <div style="margin-bottom: 40px; margin-top: 40px;">
+            <div style="display: flex; align-items: center; margin-bottom: 10px;">
+                <i class="bi bi-award" style="font-size: 1.5rem; color: #ffc107; margin-right: 8px;"></i>
+                <h2 style="font-size: 1.5rem; font-weight: 700; color: #003366; margin: 0;">Bảng tuyên dương - Top Người hiến máu</h2>
+            </div>
+            <p style="color: #6c757d; margin: 5px 0 20px 0; font-size: 0.95rem;">Ghi nhận những cá nhân có đóng góp tích cực nhất cho cộng đồng</p>
+
+            @{
+                var topDonors = ViewBag.TopDonors as List<TopDonorViewModel>;
+                if (topDonors != null && topDonors.Count > 0)
+                {
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 15px; margin-bottom: 30px;">
+                        @foreach (var donor in topDonors.Take(3))
+                        {
+                            string bgColor = donor.Rank == 1 ? "#fffef0" : donor.Rank == 2 ? "#f5f5f5" : "#fff5f0";
+                            string accentColor = donor.Rank == 1 ? "#ffc107" : donor.Rank == 2 ? "#c0c0c0" : "#ff9999";
+                            string badgeColor = donor.Rank == 1 ? "#ffc107" : donor.Rank == 2 ? "#c0c0c0" : "#ff6b6b";
+                            string letterBgColor = donor.Rank == 1 ? "#ffc107" : donor.Rank == 2 ? "#d0d0d0" : "#ff9999";
+                            string borderColor = donor.Rank == 1 ? "#ffc107" : donor.Rank == 2 ? "#dcdcdc" : "#ffc0c0";
+                            
+                            // Get first letter of name for initial
+                            string initial = string.IsNullOrEmpty(donor.HoTen) ? "?" : donor.HoTen.Substring(0, 1).ToUpper();
+                            
+                            <div style="background: @bgColor; border-radius: 12px; padding: 15px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); border: 2px solid @borderColor; text-align: center; position: relative; transition: transform 0.3s;">
+                                <!-- Badge Icon Top -->
+                                <div style="position: absolute; top: 15px; right: 15px; font-size: 1.5rem;">
+                                    @if (donor.Rank == 1)
+                                    {
+                                        <i class="bi bi-trophy-fill" style="color: @accentColor;"></i>
+                                    }
+                                    else if (donor.Rank == 2)
+                                    {
+                                        <i class="bi bi-award-fill" style="color: @accentColor;"></i>
+                                    }
+                                    else
+                                    {
+                                        <i class="bi bi-star-fill" style="color: @accentColor;"></i>
+                                    }
+                                </div>
+
+                                <!-- Initial Circle -->
+                                <div style="width: 65px; height: 65px; border-radius: 50%; background-color: @letterBgColor; display: flex; align-items: center; justify-content: center; margin: 15px auto; font-size: 1.5rem; font-weight: 700; color: white;">
+                                    @initial
+                                </div>
+
+                                <!-- Name -->
+                                <h3 style="font-size: 1.05rem; font-weight: 700; color: #003366; margin: 10px 0 5px 0; line-height: 1.3;">
+                                    @donor.HoTen
+                                </h3>
+
+                                <!-- Phone -->
+                                <p style="color: #6c757d; font-size: 0.85rem; margin: 0 0 10px 0;">
+                                    @donor.SoDienThoai
+                                </p>
+
+                                <!-- Divider -->
+                                <div style="height: 1px; background-color: #e9ecef; margin: 10px 0;"></div>
+
+                                <!-- Donation Info -->
+                                <div style="background: white; padding: 10px; border-radius: 8px; margin-bottom: 0;">
+                                    <p style="color: #6c757d; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.5px; margin: 0 0 5px 0; text-transform: uppercase;">ĐÃ HIẾN</p>
+                                    <p style="font-size: 1.5rem; font-weight: 700; color: @badgeColor; margin: 0;">
+                                        @donor.SoLanHien <span style="font-size: 0.85rem; font-weight: 500; color: #6c757d;">lần</span>
+                                    </p>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div style="background: white; border-radius: 8px; padding: 40px; text-align: center; color: #6c757d;">
+                        <i class="bi bi-heart" style="font-size: 2.5rem; color: #dee2e6; margin-bottom: 15px; display: block;"></i>
+                        <p style="font-size: 1rem; margin: 0;">Chưa có dữ liệu về người hiến máu</p>
+                    </div>
+                }
+            }
+        </div>
+
+<!-- Modal thêm/chỉnh sửa sự kiện -->
+<div id="eventModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); z-index: 1000; overflow-y: auto; padding: 20px 0;">
+    <div style="position: relative; margin: 50px auto; background: white; padding: 30px; border-radius: 8px; width: 90%; max-width: 650px; min-height: auto; max-height: calc(100vh - 100px); overflow-y: auto;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h3 id="modalTitle" style="margin: 0; font-size: 1.3rem; color: #003366;">Thêm sự kiện</h3>
+            <button onclick="closeEventModal()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #6c757d;">×</button>
+        </div>
+
+        <form id="eventForm" onsubmit="submitEventForm(event)">
+            <input type="hidden" id="eventId" name="maSuKien">
+            
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #495057;"><i class="bi bi-card-text" style="margin-right: 5px;"></i>Tên sự kiện</label>
+                <input type="text" id="tenSuKien" name="tenSuKien" required style="width: 100%; padding: 10px; border: 1px solid #dee2e6; border-radius: 5px; font-size: 1rem;">
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #495057;"><i class="bi bi-hospital" style="margin-right: 5px;"></i>Bệnh viện/Cơ sở</label>
+                <input type="text" id="benhVienToChuc" name="benhVienToChuc" placeholder="Nhập địa điểm diễn ra sự kiện..." required style="width: 100%; padding: 10px; border: 1px solid #dee2e6; border-radius: 5px; font-size: 1rem;">
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #495057;"><i class="bi bi-calendar-event" style="margin-right: 5px;"></i>Ngày bắt đầu</label>
+                <input type="date" id="thoiGianBatDau" name="thoiGianBatDau" required style="width: 100%; padding: 10px; border: 1px solid #dee2e6; border-radius: 5px; font-size: 1rem;">
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #495057;"><i class="bi bi-calendar-check" style="margin-right: 5px;"></i>Ngày kết thúc</label>
+                <input type="date" id="thoiGianKetThuc" name="thoiGianKetThuc" required style="width: 100%; padding: 10px; border: 1px solid #dee2e6; border-radius: 5px; font-size: 1rem;">
+            </div>
+
+            <!-- Khung Thời Gian Section -->
+            <div style="margin-bottom: 20px; margin-left: -15px; padding: 15px; background-color: #f8f9fa; border-radius: 5px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding-left: 0;">
+                    <label style="margin: 0; font-weight: 600; color: #495057; font-size: 1rem;"><i class="bi bi-clock-history" style="margin-right: 5px;"></i>Khung Thời Gian</label>
+                    <button type="button" onclick="addTimeSlot()" style="padding: 8px 15px; background-color: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: 600; font-size: 0.9rem;">
+                        <i class="bi bi-plus"></i> Thêm khung giờ
+                    </button>
+                </div>
+                
+                <div id="timeSlotsList" style="display: flex; flex-direction: column; gap: 10px;">
+                    <!-- Time slots sẽ được thêm vào đây -->
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                <button type="button" onclick="closeEventModal()" style="padding: 10px 20px; background-color: #6c757d; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: 600;">Hủy</button>
+                <button type="submit" style="padding: 10px 20px; background-color: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: 600;">Lưu</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    let isEditMode = false;
+    let timeSlotCounter = 0;
+
+    function openAddEventModal() {
+        isEditMode = false;
+        timeSlotCounter = 0;
+        document.getElementById('modalTitle').textContent = 'Thêm sự kiện';
+        document.getElementById('eventForm').reset();
+        document.getElementById('eventId').value = '';
+        document.getElementById('timeSlotsList').innerHTML = '';
+        document.getElementById('eventModal').style.display = 'block';
+    }
+
+    function closeEventModal() {
+        document.getElementById('eventModal').style.display = 'none';
+    }
+
+    function addTimeSlot() {
+        const timeSlotsList = document.getElementById('timeSlotsList');
+        const slotDiv = document.createElement('div');
+        slotDiv.id = `timeSlot_${timeSlotCounter}`;
+        slotDiv.style.cssText = 'padding: 10px; background-color: white; border: 1px solid #dee2e6; border-radius: 5px; display: flex; gap: 10px; align-items: flex-end;';
+        
+        slotDiv.innerHTML = `
+            <div style="flex: 1;">
+                <label style="display: block; font-size: 0.85rem; font-weight: 600; color: #495057; margin-bottom: 3px;"><i class="bi bi-clock" style="margin-right: 4px;"></i>Thời gian mở</label>
+                <input type="time" class="timeSlot-thoiGianMo" required style="width: 100%; padding: 8px; border: 1px solid #dee2e6; border-radius: 4px; font-size: 0.9rem;">
+            </div>
+            <div style="flex: 1;">
+                <label style="display: block; font-size: 0.85rem; font-weight: 600; color: #495057; margin-bottom: 3px;"><i class="bi bi-clock-fill" style="margin-right: 4px;"></i>Thời gian đóng</label>
+                <input type="time" class="timeSlot-thoiGianDong" required style="width: 100%; padding: 8px; border: 1px solid #dee2e6; border-radius: 4px; font-size: 0.9rem;">
+            </div>
+            <div style="flex: 0.8;">
+                <label style="display: block; font-size: 0.85rem; font-weight: 600; color: #495057; margin-bottom: 3px;"><i class="bi bi-person-plus" style="margin-right: 4px;"></i>Số người tối đa</label>
+                <input type="number" class="timeSlot-soNguoiToiDa" required min="1" style="width: 100%; padding: 8px; border: 1px solid #dee2e6; border-radius: 4px; font-size: 0.9rem;">
+            </div>
+            <button type="button" onclick="removeTimeSlot('timeSlot_${timeSlotCounter}')" style="padding: 8px 12px; background-color: #dc3545; color: white; border: none; border-radius: 4px; cursor: pointer; height: fit-content;">
+                <i class="bi bi-trash"></i> Xóa
+            </button>
+        `;
+        
+        timeSlotsList.appendChild(slotDiv);
+        timeSlotCounter++;
+    }
+
+    function removeTimeSlot(slotId) {
+        const slotDiv = document.getElementById(slotId);
+        if (slotDiv) {
+            slotDiv.remove();
+        }
+    }
+
+    function editEvent(eventId) {
+        isEditMode = true;
+        timeSlotCounter = 0;
+        document.getElementById('modalTitle').textContent = 'Chỉnh sửa sự kiện';
+        
+        fetch(`/Manager/GetEvent?id=${eventId}`)
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    const data = result.data;
+                    document.getElementById('eventId').value = data.maSuKien;
+                    document.getElementById('tenSuKien').value = data.tenSuKien;
+                    document.getElementById('benhVienToChuc').value = data.benhVienToChuc;
+                    document.getElementById('thoiGianBatDau').value = formatDateTimeLocal(data.thoiGianBatDau);
+                    document.getElementById('thoiGianKetThuc').value = formatDateTimeLocal(data.thoiGianKetThuc);
+                    
+                    // Load time slots
+                    document.getElementById('timeSlotsList').innerHTML = '';
+                    if (data.khungThoiGian && data.khungThoiGian.length > 0) {
+                        // Trích xuất các khung giờ độc nhất (bỏ qua ngày) để hiển thị
+                        const uniqueSlots = [];
+                        const slotKeys = new Set();
+                        
+                        data.khungThoiGian.forEach((slot) => {
+                            // Xử lý chuỗi ISO để tránh lỗi lệch múi giờ của Date object
+                            const moParts = slot.thoiGianMo.split('T')[1].split(':');
+                            const moTime = moParts[0] + ':' + moParts[1];
+                            
+                            const dongParts = slot.thoiGianDong.split('T')[1].split(':');
+                            const dongTime = dongParts[0] + ':' + dongParts[1];
+                            
+                            const key = moTime + '-' + dongTime;
+                            if (!slotKeys.has(key)) {
+                                slotKeys.add(key);
+                                uniqueSlots.push({ moTime, dongTime, soNguoiToiDa: slot.soNguoiToiDa });
+                            }
+                        });
+
+                        uniqueSlots.forEach((slot) => {
+                            const timeSlotsList = document.getElementById('timeSlotsList');
+                            const slotDiv = document.createElement('div');
+                            slotDiv.id = `timeSlot_${timeSlotCounter}`;
+                            slotDiv.style.cssText = 'padding: 10px; background-color: white; border: 1px solid #dee2e6; border-radius: 5px; display: flex; gap: 10px; align-items: flex-end;';
+                            
+                            slotDiv.innerHTML = `
+                                <div style="flex: 1;">
+                                    <label style="display: block; font-size: 0.85rem; font-weight: 600; color: #495057; margin-bottom: 3px;"><i class="bi bi-clock" style="margin-right: 4px;"></i>Thời gian mở</label>
+                                    <input type="time" class="timeSlot-thoiGianMo" value="${slot.moTime}" required style="width: 100%; padding: 8px; border: 1px solid #dee2e6; border-radius: 4px; font-size: 0.9rem;">
+                                </div>
+                                <div style="flex: 1;">
+                                    <label style="display: block; font-size: 0.85rem; font-weight: 600; color: #495057; margin-bottom: 3px;"><i class="bi bi-clock-fill" style="margin-right: 4px;"></i>Thời gian đóng</label>
+                                    <input type="time" class="timeSlot-thoiGianDong" value="${slot.dongTime}" required style="width: 100%; padding: 8px; border: 1px solid #dee2e6; border-radius: 4px; font-size: 0.9rem;">
+                                </div>
+                                <div style="flex: 0.8;">
+                                    <label style="display: block; font-size: 0.85rem; font-weight: 600; color: #495057; margin-bottom: 3px;"><i class="bi bi-person-plus" style="margin-right: 4px;"></i>Số người tối đa</label>
+                                    <input type="number" class="timeSlot-soNguoiToiDa" value="${slot.soNguoiToiDa}" required min="1" style="width: 100%; padding: 8px; border: 1px solid #dee2e6; border-radius: 4px; font-size: 0.9rem;">
+                                </div>
+                                <button type="button" onclick="removeTimeSlot('timeSlot_${timeSlotCounter}')" style="padding: 8px 12px; background-color: #dc3545; color: white; border: none; border-radius: 4px; cursor: pointer; height: fit-content;">
+                                    <i class="bi bi-trash"></i> Xóa
+                                </button>
+                            `;
+                            
+                            timeSlotsList.appendChild(slotDiv);
+                            timeSlotCounter++;
+                        });
+                    }
+                    
+                    document.getElementById('eventModal').style.display = 'block';
+                } else {
+                    Swal.fire('Lỗi!', result.message, 'error');
+                }
+            })
+            .catch(error => Swal.fire('Lỗi!', error.toString(), 'error'));
+    }
+
+    function deleteEvent(eventId) {
+        Swal.fire({
+            title: 'Xác nhận xóa?',
+            text: "Bạn có chắc chắn muốn xóa sự kiện này? Hành động này không thể hoàn tác!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc3545',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Đồng ý, xóa!',
+            cancelButtonText: 'Hủy bỏ'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                fetch(`/Manager/DeleteEvent?id=${eventId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                })
+                .then(response => response.json())
+                .then(result => {
+                    if (result.success) {
+                        Swal.fire(
+                            'Đã xóa!',
+                            result.message,
+                            'success'
+                        ).then(() => {
+                            location.reload();
+                        });
+                    } else {
+                        Swal.fire('Lỗi!', result.message, 'error');
+                    }
+                })
+                .catch(error => Swal.fire('Lỗi!', 'Đã xảy ra lỗi: ' + error, 'error'));
+            }
+        });
+    }
+
+    function submitEventForm(event) {
+        event.preventDefault();
+        
+        // Lấy tất cả khung thời gian từ form
+        const timeSlots = [];
+        const timeSlotElements = document.getElementById('timeSlotsList').children;
+        
+        // Kiểm tra xem có khung thời gian nào không
+        if (timeSlotElements.length === 0) {
+            Swal.fire('Thông báo', 'Vui lòng thêm ít nhất 1 khung thời gian!', 'warning');
+            return;
+        }
+        
+        const startDateStr = document.getElementById('thoiGianBatDau').value; // Format: YYYY-MM-DD
+        const endDateStr = document.getElementById('thoiGianKetThuc').value; // Format: YYYY-MM-DD
+        
+        const startParts = startDateStr.split('-');
+        const endParts = endDateStr.split('-');
+        const startD = new Date(startParts[0], startParts[1] - 1, startParts[2]);
+        const endD = new Date(endParts[0], endParts[1] - 1, endParts[2]);
+
+        // Sinh khung thời gian cho MỖI NGÀY của sự kiện
+        for (let d = new Date(startD); d <= endD; d = new Date(d.getTime() + 86400000)) {
+            const currentDayStr = d.getFullYear() + '-' + 
+                                  String(d.getMonth() + 1).padStart(2, '0') + '-' + 
+                                  String(d.getDate()).padStart(2, '0');
+
+            for (let i = 0; i < timeSlotElements.length; i++) {
+                const element = timeSlotElements[i];
+                const mo = element.querySelector('.timeSlot-thoiGianMo').value;
+                const dong = element.querySelector('.timeSlot-thoiGianDong').value;
+                const soNguoi = parseInt(element.querySelector('.timeSlot-soNguoiToiDa').value);
+                
+                if (mo && dong && soNguoi > 0) {
+                    timeSlots.push({
+                        thoiGianMo: currentDayStr + 'T' + mo + ':00',
+                        thoiGianDong: currentDayStr + 'T' + dong + ':00',
+                        soNguoiToiDa: soNguoi
+                    });
+                }
+            }
+        }
+        
+        if (timeSlots.length === 0) {
+            Swal.fire('Thông báo', 'Vui lòng điền đầy đủ thông tin khung thời gian!', 'warning');
+            return;
+        }
+        
+        const formData = {
+            maSuKien: document.getElementById('eventId').value,
+            tenSuKien: document.getElementById('tenSuKien').value,
+            benhVienToChuc: document.getElementById('benhVienToChuc').value,
+            thoiGianBatDau: startDateStr + 'T00:00:00',
+            thoiGianKetThuc: endDateStr + 'T23:59:59',
+            khungThoiGian: timeSlots
+        };
+
+        const url = isEditMode ? '/Manager/UpdateEvent' : '/Manager/CreateEvent';
+
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(formData)
+        })
+        .then(response => response.json())
+        .then(result => {
+            if (result.success) {
+                Swal.fire('Thành công!', result.message, 'success').then(() => {
+                    closeEventModal();
+                    location.reload();
+                });
+            } else {
+                Swal.fire('Lỗi!', result.message, 'error');
+            }
+        })
+        .catch(error => Swal.fire('Lỗi!', error.toString(), 'error'));
+    }
+
+    function formatDateTimeLocal(dateString) {
+        const date = new Date(dateString);
+        return date.getFullYear() + '-' +
+               String(date.getMonth() + 1).padStart(2, '0') + '-' +
+               String(date.getDate()).padStart(2, '0');
+    }
+
+    // Đóng modal khi click bên ngoài
+    window.onclick = function(event) {
+        const modal = document.getElementById('eventModal');
+        if (event.target == modal) {
+            closeEventModal();
+        }
+    }
+
+    // Filter Events
+    function filterEvents(status) {
+        // Cập nhật active button
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        event.currentTarget.classList.add('active');
+
+        // Lọc các hàng
+        const rows = document.querySelectorAll('.event-row');
+        rows.forEach(row => {
+            if (status === 'all') {
+                row.style.display = '';
+            } else {
+                const rowStatus = row.getAttribute('data-status');
+                if (rowStatus === status) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            }
+        });
+    }
+</script>
+
+@functions {
+    private string GetStatusClass(string status)
+    {
+        return status switch
+        {
+            "Sắp diễn ra" => "status-upcoming",
+            "Đang diễn ra" => "status-ongoing",
+            "Đã kết thúc" => "status-completed",
+            "Hủy" => "status-cancelled",
+            _ => "status-upcoming"
+        };
+    }
+}

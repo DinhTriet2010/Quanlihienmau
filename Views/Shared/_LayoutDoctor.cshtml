@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HCA Hiến máu - ASP.NET Core MVC</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/doctor-dashboard.css" asp-append-version="true" />
+    <style>
+        .doctor-header-user {
+            margin-left: auto;
+            margin-right: 0;
+            position: relative;
+            top: auto;
+            right: auto;
+            z-index: auto;
+        }
+        .body-wrapper {
+            position: relative;
+        }
+        .sidebar-item {
+            color: #4b5563; /* Màu xám đen trầm cho trạng thái chờ */
+            background-color: transparent;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            font-weight: 500;
+            border-left: 4px solid transparent;
+            transition: all 0.3s ease;
+        }
+        .sidebar-item:focus {
+            outline: none !important;
+            box-shadow: none !important;
+        }
+        .sidebar-item:hover {
+            background-color: #f9fafb;
+        }
+        .sidebar-item.active {
+            background-color: #f3f4f6; /* Khối nền màu xám nhạt */
+            border-left: 4px solid #0d6efd; /* Thanh dọc màu xanh dương đậm */
+            color: #0d6efd; /* Màu chữ xanh dương đậm */
+            font-weight: 600;
+        }
+        .sidebar-item i {
+            color: #6b7280; /* Màu icon xám đen trầm */
+            transition: all 0.3s ease;
+        }
+        .sidebar-item.active i {
+            color: #0d6efd; /* Icon màu xanh dương đậm */
+        }
+        .content-area {
+            background-color: #ffffff;
+        }
+        .doctor-logo {
+            width: 40px;
+            height: 40px;
+            background-color: #003366;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+            margin-right: 10px;
+        }
+        .doctor-top-greeting {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            margin-left: 260px; /* Căn chỉnh thẳng cột với nội dung bên dưới (đẩy qua 260px bằng độ rộng sidebar) */
+        }
+        @@media (max-width: 768px) {
+            .doctor-top-greeting {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Bar with User Info - Full Width -->
+    <div class="top-bar" style="background-color: white; display: flex; justify-content: space-between; align-items: center; padding: 16px 30px; border-bottom: 2px solid #dee2e6; position: sticky; top: 0; z-index: 100; width: 100%;">
+        <div class="doctor-top-greeting">
+            <span style="color: #003366; font-size: 1.35rem; font-weight: 500;">
+                @{
+                    var fullNameTop = Context.Session.GetString("FullName");
+                }
+                @if (!string.IsNullOrEmpty(fullNameTop))
+                {
+                    <text>Xin chào, <strong>@fullNameTop</strong> 👋</text>
+                }
+                else
+                {
+                    <text>Xin chào, Bác sĩ 👋</text>
+                }
+            </span>
+        </div>
+        <div class="d-flex align-items-center" style="gap: 10px;">
+            <div class="dropdown">
+                <button class="btn text-decoration-none fw-bold" style="font-size: 0.95rem; border: 1px solid #003366; color: #003366; background-color: white; border-radius: 8px; display: flex; align-items: center; gap: 8px; padding: 6px 16px;" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-person-circle" style="font-size: 1.2rem;"></i>
+                    @{
+                        var fullName = Context.Session.GetString("FullName");
+                        var btnName = fullName ?? "Tên";
+                        if (btnName.StartsWith("BS. ", StringComparison.OrdinalIgnoreCase)) { btnName = btnName.Substring(4); }
+                        else if (btnName.StartsWith("BS.", StringComparison.OrdinalIgnoreCase)) { btnName = btnName.Substring(3); }
+                        else if (btnName.StartsWith("BS ", StringComparison.OrdinalIgnoreCase)) { btnName = btnName.Substring(3); }
+                    }
+                    <span>BS.@btnName</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="@Url.Action("Profile", "Doctor")">
+                        <i class="bi bi-person me-2"></i>Thông tin cá nhân
+                    </a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item text-danger" href="@Url.Action("Logout", "Account")">
+                        <i class="bi bi-box-arrow-right me-2"></i>Đăng xuất
+                    </a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="body-wrapper d-flex" style="min-height: calc(100vh - 70px);">
+        <!-- Sidebar Menu -->
+        <nav class="sidebar" style="width: 260px; background-color: #f8f9fa; border-right: 1px solid #dee2e6; padding: 32px 0 20px 0;">
+            <div class="sidebar-header px-4 mb-4">
+                <h2 class="fw-bold" style="color: #003366; margin: 0; font-size: 1.5rem;">
+                    <i class="bi bi-person-circle me-2"></i>Hồ Sơ
+                </h2>
+            </div>
+
+            @{
+                var controller = ViewContext.RouteData.Values["Controller"]?.ToString();
+                var action = ViewContext.RouteData.Values["Action"]?.ToString();
+            }
+
+            <div class="sidebar-menu">
+                <a href="@Url.Action("Index", "Doctor")" class="sidebar-item d-flex align-items-center px-3 py-3" style="text-decoration: none; border-left-color: transparent !important; color: #4b5563 !important; @(controller == "Doctor" && action == "Index" ? "background-color: #e8f4fd !important; font-weight: 600;" : "")">
+                    <i class="bi bi-graph-up me-3" style="font-size: 1.1rem; color: #6b7280 !important;"></i>
+                    <span class="fw-500">Tổng quan</span>
+                </a>
+
+                <a href="@Url.Action("Report", "Doctor")" class="sidebar-item d-flex align-items-center px-3 py-3" style="text-decoration: none; border-left-color: transparent !important; color: #4b5563 !important; @(controller == "Doctor" && action == "Report" ? "background-color: #e8f4fd !important; font-weight: 600;" : "")">
+                    <i class="bi bi-bar-chart-line me-3" style="font-size: 1.1rem; color: #6b7280 !important;"></i>
+                    <span class="fw-500">Báo cáo</span>
+                </a>
+
+                <a href="@Url.Action("Profile", "Doctor")" class="sidebar-item d-flex align-items-center px-3 py-3" style="text-decoration: none; border-left-color: transparent !important; color: #4b5563 !important; @(controller == "Doctor" && action == "Profile" ? "background-color: #e8f4fd !important; font-weight: 600;" : "")">
+                    <i class="bi bi-person me-3" style="font-size: 1.1rem; color: #6b7280 !important;"></i>
+                    <span class="fw-500">Thông tin cá nhân</span>
+                </a>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="flex-grow-1 d-flex flex-column">
+            <!-- Content Area -->
+            <div class="content-area flex-grow-1 overflow-auto" style="background-color: #f5f7fa; padding: 30px;">
+                @RenderBody()
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+</body>
+</html>

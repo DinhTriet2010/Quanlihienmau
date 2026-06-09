@@ -1,0 +1,477 @@
+@model DonorDashboardViewModel
+
+@{
+    ViewData["Title"] = "Tổng quan - Hồ sơ Donor";
+    Layout = "_LayoutDonor";
+}
+
+<link rel="stylesheet" href="~/css/donor-dashboard.css" asp-append-version="true" />
+
+<div class="donor-container">
+    <!-- Sidebar -->
+    <div class="donor-sidebar">
+        <h2 class="px-3 mb-4">
+            <i class="bi bi-person-circle me-2"></i>Hồ sơ
+        </h2>
+        <a href="@Url.Action("Index", "Donor")" class="menu-item active">
+            <i class="bi bi-graph-up"></i>Tổng quan
+        </a>
+        <a href="@Url.Action("DonationSchedule", "Donor")" class="menu-item">
+            <i class="bi bi-calendar"></i>Lịch hiến máu
+        </a>
+        <a href="@Url.Action("DonationHistory", "Donor")" class="menu-item">
+            <i class="bi bi-clock-history"></i>Lịch sử
+        </a>
+        <a href="@Url.Action("Profile", "Donor")" class="menu-item">
+            <i class="bi bi-person"></i>Thông tin cá nhân
+        </a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="donor-content">
+        <!-- Stats Cards -->
+        <div class="row mb-4 align-items-stretch">
+            <div class="col-md-4">
+                <div class="stat-card h-100 mb-md-0">
+                    <div class="stat-card-icon heart">
+                        <i class="bi bi-heart-fill"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <h3>Số lần hiến máu</h3>
+                        <p class="number">@Model?.SoLanHienMau</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card h-100 mb-md-0">
+                    <div class="stat-card-icon blood">
+                        <i class="bi bi-droplet-fill"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <h3>Tổng lượng máu đã hiến</h3>
+                        <p class="number">@Model?.TongLuongMau<span style="font-size: 1rem; margin-left: 5px;">ml</span></p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card h-100 mb-md-0">
+                    <div class="stat-card-icon blood-type">
+                        <i class="bi bi-lightning-fill"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <h3>Nhóm máu</h3>
+                        <p class="number" style="font-size: @(Model?.NhomMau != null && Model.NhomMau.Length > 3 ? "1.5rem" : "2.5rem");">@Model?.NhomMau</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upcoming Donations Carousel -->
+        <div class="upcoming-donations">
+            <div class="events-header">
+                <h3>
+                    <i class="bi bi-calendar-check"></i>Các đợt hiến máu sắp tới
+                </h3>
+                <div class="carousel-counter">
+                    <span id="eventCounter">1</span> / <span id="eventTotal">@(Model?.SuKienHienMau?.Count ?? 0)</span>
+                </div>
+            </div>
+            
+            <!-- Bộ lọc sự kiện -->
+            <div class="event-filter mb-4 p-3" style="background-color: #f8f9fa; border-radius: 8px; border: 1px solid #e9ecef;">
+                <form asp-action="Index" method="get" class="row g-3 align-items-end">
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold small text-muted">Từ ngày</label>
+                        <input type="date" name="tuNgay" class="form-control" value="@ViewBag.TuNgay" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold small text-muted">Đến ngày</label>
+                        <input type="date" name="denNgay" class="form-control" value="@ViewBag.DenNgay" />
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-primary w-100" style="background-color: #fd3f3f; border-color: #660000;"><i class="bi bi-search me-1"></i> Lọc sự kiện</button>
+                    </div>
+                    <div class="col-md-3">
+                        <a asp-action="Index" class="btn btn-outline-secondary w-100"><i class="bi bi-x-circle me-1"></i> Xóa lọc</a>
+                    </div>
+                </form>
+            </div>
+
+            @if (Model?.SuKienHienMau != null && Model.SuKienHienMau.Count > 0)
+            {
+                <div class="events-carousel-container">
+                    <button class="carousel-btn prev-btn" onclick="prevEvent()" id="prevBtn">
+                        <i class="bi bi-chevron-left"></i>
+                    </button>
+
+                    <div class="events-carousel-wrapper">
+                        <div class="events-carousel" id="eventsCarousel">
+                            @foreach (var suKien in Model.SuKienHienMau)
+                            {
+                                var khungThoiGian = suKien.KhungThoiGian?.FirstOrDefault();
+                                <div class="event-carousel-item">
+                                    <div class="event-image-container">
+                                        <div class="event-image" style="background: linear-gradient(135deg, #003366 0%, #004080 100%); position: relative; overflow: hidden;">
+                                            <div style="position: absolute; top: 20px; left: 20px; background: #28a745; color: white; padding: 8px 15px; border-radius: 20px; font-size: 12px; font-weight: 600;">
+                                                <i class="bi bi-check-circle me-2"></i>@(suKien.trangThai ?? "Sắp diễn ra")
+                                            </div>
+                                            <div style="position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(to top, rgba(0,0,0,0.8), transparent); padding: 60px 30px 30px; color: white;">
+                                                <h2 style="margin: 0; font-size: 1.8rem; font-weight: 700;">@suKien.tenSuKien</h2>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="event-carousel-details">
+                                        <div class="event-details-grid">
+                                            <div class="event-detail-box">
+                                                <i class="bi bi-calendar-event"></i>
+                                                <span class="detail-label">Thời gian diễn ra</span>
+                                                <span class="detail-value">@suKien.thoiGianBatDau?.ToString("dd/MM/yyyy") - @suKien.thoiGianKetThuc?.ToString("dd/MM/yyyy")</span>
+                                            </div>
+
+                                            <div class="event-detail-box">
+                                                <i class="bi bi-geo-alt"></i>
+                                                <span class="detail-label">Địa điểm</span>
+                                                <span class="detail-value">@suKien.benhVienToChuc</span>
+                                            </div>
+
+                                            <div class="event-detail-box">
+                                                <i class="bi bi-people"></i>
+                                                <span class="detail-label">Người đã đăng ký</span>
+                                                <span class="detail-value">@(suKien.KhungThoiGian?.Sum(k => k.soNguoiDaDat ?? 0) ?? 0)</span>
+                                            </div>
+
+
+                                        </div>
+
+                                        @{
+                                            bool isEventEnded = suKien.trangThai == "Đã kết thúc" || 
+                                                               suKien.trangThai == "Hủy" ||
+                                                               (suKien.thoiGianKetThuc.HasValue && suKien.thoiGianKetThuc.Value.Date < DateTime.Now.Date);
+                                        }
+
+                                        @if (!ViewBag.CanDonate)
+                                        {
+                                            string alertMessage;
+
+                                            if (ViewBag.IsBanned == true && !string.IsNullOrEmpty((string)ViewBag.BannedReason))
+                                            {
+                                                alertMessage = $"{ViewBag.BannedReason}\nBạn mắc bệnh truyền nhiễm.";
+                                            }
+                                            else
+                                            {
+                                                alertMessage = "Bạn chưa đủ điều kiện hiến máu.\n\nNguyên nhân có thể do:\n1. Bạn đang có 1 lịch hẹn hiến máu chưa hoàn thành.\n2. Bạn đã hiến máu trong vòng 84 ngày qua.";
+                                            }
+
+                                            var alertJson = System.Text.Json.JsonSerializer.Serialize(alertMessage);
+                                            <button type="button" class="register-btn-carousel" style="opacity: 0.5; cursor: not-allowed;" title="Bạn chưa đủ điều kiện hiến máu" onclick="alert(@Html.Raw(alertJson))">
+                                                <i class="bi bi-check-circle me-2"></i>Đăng ký ngay
+                                            </button>
+                                        }
+                                        else if (isEventEnded)
+                                        {
+                                            <button type="button" class="register-btn-carousel" style="opacity: 0.5; cursor: not-allowed;" title="Sự kiện đã kết thúc" onclick="alert('Sự kiện đã kết thúc, không thể đăng ký.')">
+                                                <i class="bi bi-check-circle me-2"></i>Đăng ký ngay
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button class="register-btn-carousel" onclick="showEventDetails(this)">
+                                                <i class="bi bi-check-circle me-2"></i>Đăng ký ngay
+                                            </button>
+                                        }
+
+                                        <!-- Hidden data for modal -->
+                                        <div class="event-data" style="display:none;">
+                                            <span class="event-id">@suKien.maSuKien</span>
+                                            <span class="event-name">@suKien.tenSuKien</span>
+                                            <span class="event-date">@suKien.thoiGianBatDau?.ToString("dd/MM/yyyy")</span>
+                                            <span class="event-start-date">@suKien.thoiGianBatDau?.ToString("dd/MM/yyyy")</span>
+                                            <span class="event-end-date">@suKien.thoiGianKetThuc?.ToString("dd/MM/yyyy")</span>
+                                            <span class="event-location">@suKien.benhVienToChuc</span>
+                                            <span class="event-amount">@(suKien.KhungThoiGian?.Sum(k => k.soNguoiToiDa ?? 0) ?? 0)</span>
+                                            <span class="event-registered">@(suKien.KhungThoiGian?.Sum(k => k.soNguoiDaDat ?? 0) ?? 0)</span>
+                                            <span class="event-status">@(suKien.trangThai ?? "Sắp diễn ra")</span>
+                                            <span class="event-description">Sự kiện hiến máu từ @suKien.thoiGianBatDau?.ToString("dd/MM/yyyy") đến @suKien.thoiGianKetThuc?.ToString("dd/MM/yyyy")</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <button class="carousel-btn next-btn" onclick="nextEvent()" id="nextBtn">
+                        <i class="bi bi-chevron-right"></i>
+                    </button>
+                </div>
+            }
+            else
+            {
+                <div style="text-align: center; padding: 40px; color: #6c757d;">
+                    <p>Chưa có sự kiện hiến máu. Vui lòng quay lại sau!</p>
+                </div>
+            }
+
+            <!-- Notice -->
+            <div class="notice-box">
+                <i class="bi bi-info-circle"></i>
+                <p><strong>Lưu ý trước khi hiến máu:</strong> Hãy ngủ đủ giấc (ít nhất 6 tiếng) vào đêm trước ngày hiến máu. Ăn nhẹ và uống nhiều nước trước khi đến địa điểm hiến máu. Đừng quên mang theo CCCD/CMND nhé!</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Event Details Modal -->
+<div id="eventModal" class="event-modal">
+    <div class="event-modal-content">
+        <div class="event-modal-header">
+            <h2 id="modalEventName"></h2>
+            <span class="event-modal-close" onclick="closeEventModal()">&times;</span>
+        </div>
+        <div class="event-modal-body">
+            <div class="event-detail-row">
+                <div class="event-detail-item">
+                    <i class="bi bi-calendar-event"></i>
+                    <div>
+                        <p class="event-detail-label">Ngày bắt đầu</p>
+                        <p class="event-detail-value" id="modalEventStartDate"></p>
+                    </div>
+                </div>
+            </div>
+            <div class="event-detail-row">
+                <div class="event-detail-item">
+                    <i class="bi bi-calendar-event"></i>
+                    <div>
+                        <p class="event-detail-label">Ngày kết thúc</p>
+                        <p class="event-detail-value" id="modalEventEndDate"></p>
+                    </div>
+                </div>
+            </div>
+            <div class="event-detail-row">
+                <div class="event-detail-item">
+                    <i class="bi bi-geo-alt"></i>
+                    <div>
+                        <p class="event-detail-label">Địa điểm</p>
+                        <p class="event-detail-value" id="modalEventLocation"></p>
+                    </div>
+                </div>
+            </div>
+            <div class="event-detail-row">
+                <div class="event-detail-item">
+                    <i class="bi bi-person-check"></i>
+                    <div>
+                        <p class="event-detail-label">Số lượng </p>
+                        <p class="event-detail-value" id="modalEventAmount"></p>
+                    </div>
+                </div>
+            </div>
+            <div class="event-detail-row">
+                <div class="event-detail-item">
+                    <i class="bi bi-people"></i>
+                    <div>
+                        <p class="event-detail-label">Số người đã đăng ký</p>
+                        <p class="event-detail-value" id="modalEventRegistered"></p>
+                    </div>
+                </div>
+            </div>
+            <div class="event-detail-row">
+                <div class="event-detail-item">
+                    <i class="bi bi-badge-check"></i>
+                    <div>
+                        <p class="event-detail-label">Trạng thái</p>
+                        <p class="event-detail-value" id="modalEventStatus"></p>
+                    </div>
+                </div>
+            </div>
+            <div class="event-detail-full" id="modalEventDescription">
+            </div>
+        </div>
+        <div class="event-modal-footer">
+            <button class="btn-cancel" onclick="closeEventModal()">Đóng</button>
+            <button class="btn-register" onclick="registerEvent()">
+                <i class="bi bi-check-circle me-2"></i>Đăng ký hiến máu
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Health Declaration Modal (Tờ khai sức khoẻ) -->
+<div class="modal fade" id="healthDeclarationModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header position-relative" style="background-color: #d32f2f; color: white;">
+                <h5 class="modal-title w-100 text-center fw-bold">Tờ Khai Báo Sức Khỏe Online</h5>
+                <button type="button" class="btn-close btn-close-white position-absolute end-0 me-3" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="healthDeclarationContainer" style="padding: 0; background-color: #f8f9fa;">
+                <!-- Nội dung tờ khai sẽ được load tự động vào đây qua AJAX -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentEventIndex = 0;
+    let totalEvents = 0;
+    let currentEventId = '';
+
+    document.querySelectorAll('.donor-sidebar .menu-item').forEach(item => {
+        item.addEventListener('click', function() {
+            document.querySelectorAll('.donor-sidebar .menu-item').forEach(m => m.classList.remove('active'));
+            this.classList.add('active');
+        });
+    });
+
+    function initCarousel() {
+        const carousel = document.getElementById('eventsCarousel');
+        if (carousel) {
+            totalEvents = carousel.querySelectorAll('.event-carousel-item').length;
+            updateCarouselPosition();
+        }
+    }
+
+    function updateCarouselPosition() {
+        const carousel = document.getElementById('eventsCarousel');
+        if (carousel) {
+            const items = carousel.querySelectorAll('.event-carousel-item');
+            items.forEach((item, index) => {
+                item.style.display = index === currentEventIndex ? 'block' : 'none';
+            });
+            
+            document.getElementById('eventCounter').textContent = currentEventIndex + 1;
+            document.getElementById('prevBtn').style.opacity = currentEventIndex === 0 ? '0.5' : '1';
+            document.getElementById('nextBtn').style.opacity = currentEventIndex === totalEvents - 1 ? '0.5' : '1';
+        }
+    }
+
+    function nextEvent() {
+        if (currentEventIndex < totalEvents - 1) {
+            currentEventIndex++;
+            updateCarouselPosition();
+        }
+    }
+
+    function prevEvent() {
+        if (currentEventIndex > 0) {
+            currentEventIndex--;
+            updateCarouselPosition();
+        }
+    }
+
+    function showEventDetails(element) {
+        const eventData = element.closest('.event-carousel-item')?.querySelector('.event-data') || 
+                          element.querySelector('.event-data');
+        const modal = document.getElementById('eventModal');
+        
+        if (eventData) {
+            currentEventId = eventData.querySelector('.event-id').textContent.trim();
+            document.getElementById('modalEventName').textContent = eventData.querySelector('.event-name').textContent;
+            document.getElementById('modalEventStartDate').textContent = eventData.querySelector('.event-start-date').textContent;
+            document.getElementById('modalEventEndDate').textContent = eventData.querySelector('.event-end-date').textContent;
+            document.getElementById('modalEventLocation').textContent = eventData.querySelector('.event-location').textContent;
+            document.getElementById('modalEventAmount').textContent = eventData.querySelector('.event-amount').textContent;
+            document.getElementById('modalEventRegistered').textContent = eventData.querySelector('.event-registered').textContent + ' người';
+            document.getElementById('modalEventStatus').textContent = eventData.querySelector('.event-status').textContent;
+            
+            const description = eventData.querySelector('.event-description').textContent;
+            const descDiv = document.getElementById('modalEventDescription');
+            if (description && description.trim()) {
+                descDiv.innerHTML = '<div class="event-detail-description"><strong>Mô tả:</strong> ' + description + '</div>';
+            } else {
+                descDiv.innerHTML = '';
+            }
+            
+            modal.style.display = 'block';
+        }
+    }
+
+    function closeEventModal() {
+        document.getElementById('eventModal').style.display = 'none';
+    }
+
+    function registerEvent() {
+        if (currentEventId) {
+            // Đóng modal chi tiết sự kiện
+            document.getElementById('eventModal').style.display = 'none';
+            
+            // Mở modal Tờ khai
+            var hdModal = new bootstrap.Modal(document.getElementById('healthDeclarationModal'));
+            hdModal.show();
+            
+            // Tải nội dung Tờ khai qua AJAX và hiển thị loading
+            document.getElementById('healthDeclarationContainer').innerHTML = '<div class="text-center py-5"><div class="spinner-border text-danger" role="status"></div><p class="mt-2 text-muted">Đang tải tờ khai...</p></div>';
+            
+            // Gọi API lấy Tờ khai
+            fetch('@Url.Action("HealthDeclaration", "Donor")?maSuKien=' + encodeURIComponent(currentEventId), {
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest' // Báo cho server biết đây là request AJAX
+                }
+            })
+            .then(response => {
+                if (!response.ok) throw new Error('Lỗi mạng hoặc server (Mã lỗi: ' + response.status + ')');
+                return response.text();
+            })
+            .then(html => {
+                const container = document.getElementById('healthDeclarationContainer');
+                container.innerHTML = html;
+                
+                // Trình duyệt chặn không chạy thẻ <script> khi dùng innerHTML.
+                // Phải tạo lại thẻ script bằng JavaScript thuần để ép trình duyệt thực thi.
+                const scripts = container.querySelectorAll('script');
+                scripts.forEach(script => {
+                    const newScript = document.createElement('script');
+                    Array.from(script.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
+                    newScript.text = script.innerHTML;
+                    script.parentNode.replaceChild(newScript, script);
+                });
+            })
+            .catch(error => {
+                console.error('Fetch Error:', error);
+                document.getElementById('healthDeclarationContainer').innerHTML = '<div class="text-center py-5 text-danger"><i class="bi bi-exclamation-triangle fs-1"></i><p class="mt-3">Không thể tải tờ khai sức khỏe.<br>Vui lòng kiểm tra kết nối và thử lại.</p></div>';
+            });
+        }
+    }
+
+    window.onclick = function(event) {
+        const modal = document.getElementById('eventModal');
+        if (event.target == modal) {
+            modal.style.display = 'none';
+        }
+    }
+
+    // Initialize carousel on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        initCarousel();
+    });
+</script>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            Swal.fire({
+                icon: 'success',
+                title: 'Thành công!',
+                text: '@Html.Raw(TempData["SuccessMessage"])',
+                confirmButtonColor: '#28a745'
+            });
+        });
+    </script>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            Swal.fire({
+                icon: 'error',
+                title: 'Lỗi!',
+                text: '@Html.Raw(TempData["ErrorMessage"])',
+                confirmButtonColor: '#dc3545'
+            });
+        });
+    </script>
+}

@@ -1,0 +1,1383 @@
+@model IEnumerable<QuanLyHienMau.Models.Entities.ToKhaiSucKhoe>
+@{
+    ViewData["Title"] = "Chi tiết sự kiện";
+    Layout = "_LayoutDoctor";
+    var suKien = ViewBag.Event as QuanLyHienMau.Models.Entities.SuKienHienMau;
+}
+
+<style>
+    .stat-card-hover {
+        transition: all 0.3s ease-in-out !important;
+        cursor: pointer;
+        border: 2px solid #dee2e6 !important;
+    }
+    .stat-card-hover:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2) !important;
+        border-color: #003366 !important;
+    }
+    .icon-square-container {
+        width: 32px;
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background-color: rgba(220, 53, 69, 0.1);
+        border-radius: 6px;
+        margin-right: 10px;
+        flex-shrink: 0;
+    }
+    .icon-square-container-sm {
+        width: 24px;
+        height: 24px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background-color: rgba(220, 53, 69, 0.1);
+        border-radius: 4px;
+        margin-right: 8px;
+        flex-shrink: 0;
+    }
+    .left-card-hover {
+        transition: all 0.3s ease !important;
+    }
+    .left-card-hover:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(220, 53, 69, 0.15) !important;
+    }
+    .search-input-group {
+        transition: all 0.2s ease-in-out;
+        border: 2px solid #adb5bd !important;
+        border-radius: 10px;
+    }
+    .search-input-group:focus-within {
+        border-color: #dc3545 !important;
+        box-shadow: 0 0 0 0.25rem rgba(220, 53, 69, 0.15) !important;
+    }
+    /* Styles cho phần Lấy máu */
+    .volume-card {
+        border: 2px solid #dee2e6;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.2s;
+        background-color: #f8f9fa;
+    }
+    .volume-card:hover {
+        border-color: #dc3545;
+        background-color: #fff5f5;
+    }
+    .volume-card.active {
+        border-color: #dc3545;
+        background-color: #dc3545;
+        color: white !important;
+        box-shadow: 0 4px 10px rgba(220,53,69,0.3);
+    }
+    .timer-display {
+        font-family: 'Courier New', Courier, monospace;
+        font-size: 3.5rem;
+        font-weight: bold;
+        color: #003366;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+    }
+    .step-btn-hover {
+        transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out !important;
+    }
+    .step-btn-hover:hover {
+        transform: scale(1.05);
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15) !important;
+    }
+</style>
+
+<div class="container-xl mt-2" style="max-width: 1350px;">
+<!-- Nút quay lại danh sách sự kiện -->
+<div class="mb-4">
+    <a href="@Url.Action("Index", "Doctor")" class="btn btn-light shadow-sm py-2 px-4 rounded-pill text-decoration-none" style="color: #003366; font-weight: 500;">
+        <i class="bi bi-chevron-left me-2" style="font-weight: bold;"></i> Quay lại danh sách sự kiện
+    </a>
+</div>
+
+    <!-- THẺ LỚN 1: Thông tin sự kiện và các bước quy trình -->
+    <div class="card border-0 shadow-sm mb-4" style="border-radius: 16px; overflow: hidden;">
+        <div class="card-body p-0">
+            <div class="row g-0 align-items-stretch">
+                <!-- Thông tin tên sự kiện bên trái -->
+                <div class="col-md-5 p-5" style="background-color: #ffffff;">
+                    <span class="badge bg-danger text-uppercase fw-bold mb-2" style="font-size: 0.7rem; letter-spacing: 0.5px;">Sự kiện đang làm việc</span>
+                    <h2 class="fw-bold text-dark mb-3" style="font-size: 1.8rem; color: #003366 !important;">@suKien?.tenSuKien</h2>
+                    <div class="text-muted mt-2 small">
+                        <i class="bi bi-hospital-fill text-danger me-2"></i> @suKien?.benhVienToChuc
+                    </div>
+                    <div class="text-muted mt-2 small">
+                        <i class="bi bi-calendar-event-fill text-danger me-2"></i> Thời gian: @suKien?.thoiGianBatDau?.ToString("dd/MM/yyyy") - @suKien?.thoiGianKetThuc?.ToString("dd/MM/yyyy")
+                    </div>
+                </div>
+                <!-- 4 Bước quy trình dạng nút riêng biệt bên phải -->
+                <div class="col-md-7 p-5 d-flex align-items-center justify-content-center" style="background-color: #fafbfc;">
+                    <div class="d-flex flex-wrap gap-4 justify-content-center">
+                        <a href="#" id="btnStep1" onclick="switchStep(1)" class="btn btn-success fw-bold px-4 py-2 shadow-sm d-flex align-items-center step-btn-hover" style="min-width: 180px; border-radius: 10px;">
+                            <span class="me-2 d-flex align-items-center justify-content-center bg-white text-success rounded-circle fw-bold" style="width: 24px; height: 24px; font-size: 12px;">1</span>
+                            Tiếp nhận
+                        </a>
+                        <a href="#" id="btnStep2" onclick="switchStep(2)" class="btn btn-outline-secondary fw-bold px-4 py-2 border d-flex align-items-center step-btn-hover" style="min-width: 180px; border-radius: 8px; background-color: white; border-color: #dee2e6 !important; color: #6c757d;">
+                            <span class="me-2 d-flex align-items-center justify-content-center bg-secondary text-white rounded-circle" style="width: 22px; height: 22px; font-size: 12px;">2</span>
+                            Sàng lọc
+                        </a>
+                        <a href="#" id="btnStep3" onclick="switchStep(3)" class="btn btn-outline-secondary fw-bold px-4 py-2 border d-flex align-items-center step-btn-hover" style="min-width: 180px; border-radius: 8px; background-color: white; border-color: #dee2e6 !important; color: #6c757d;">
+                            <span class="me-2 d-flex align-items-center justify-content-center bg-secondary text-white rounded-circle" style="width: 22px; height: 22px; font-size: 12px;">3</span>
+                            Lấy máu
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION 1: TIẾP NHẬN -->
+    <div id="step1Content">
+    <!-- Bộ 3 thẻ Dashboard Thống kê -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100 stat-card-hover" style="border-radius: 16px; background-color: #ffffff;">
+                <div class="card-body d-flex align-items-center p-5">
+                    <div class="rounded-3 d-flex align-items-center justify-content-center me-3" 
+                         style="width: 70px; height: 70px; background-color: rgba(220, 53, 69, 0.1); border: 1px solid rgba(220, 53, 69, 0.2);">
+                        <i class="bi bi-people text-danger fs-2"></i>
+                    </div>
+                    <div>
+                        <div class="text-secondary fw-bold text-uppercase" style="font-size: 0.85rem; letter-spacing: 0.5px; color: #6c757d !important;">Tổng đăng ký</div>
+                        <div class="fw-bold fs-1 text-dark" style="line-height: 1; color: #000000 !important;">@ViewBag.TotalRegistered</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100 stat-card-hover" style="border-radius: 16px; background-color: #ffffff;">
+                <div class="card-body d-flex align-items-center p-5">
+                    <div class="rounded-3 d-flex align-items-center justify-content-center me-3" 
+                         style="width: 70px; height: 70px; background-color: rgba(220, 53, 69, 0.1); border: 1px solid rgba(220, 53, 69, 0.2);">
+                        <i class="bi bi-check2-circle text-danger fs-2"></i>
+                    </div>
+                    <div>
+                        <div class="text-secondary fw-bold text-uppercase" style="font-size: 0.85rem; letter-spacing: 0.5px; color: #6c757d !important;">Đã tiếp nhận</div>
+                        <div class="fw-bold fs-1 text-dark" style="line-height: 1; color: #000000 !important;">@ViewBag.Received</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100 stat-card-hover" style="border-radius: 16px; background-color: #ffffff;">
+                <div class="card-body d-flex align-items-center p-5">
+                    <div class="rounded-3 d-flex align-items-center justify-content-center me-3" 
+                         style="width: 70px; height: 70px; background-color: rgba(220, 53, 69, 0.1); border: 1px solid rgba(220, 53, 69, 0.2);">
+                        <i class="bi bi-hourglass-split text-danger fs-2"></i>
+                    </div>
+                    <div>
+                        <div class="text-secondary fw-bold text-uppercase" style="font-size: 0.85rem; letter-spacing: 0.5px; color: #6c757d !important;">Đang chờ</div>
+                        <div class="fw-bold fs-1 text-dark" style="line-height: 1; color: #000000 !important;">@ViewBag.Waiting</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- THẺ LỚN 2: Bao trùm Tìm kiếm, Tạo hồ sơ và Bảng danh sách -->
+    <div class="card shadow-sm border-0" style="border-radius: 16px; background-color: #ffffff; overflow: hidden;">
+        <div class="card-header bg-white border-0 p-4">
+            <div class="row align-items-center g-3">
+                <div class="col-12">
+                    <div class="input-group search-input-group shadow-sm">
+                        <span class="input-group-text bg-white border-0 px-3"><i class="bi bi-search text-danger fs-5"></i></span>
+                        <input type="text" id="searchInput" class="form-control border-0 bg-white py-2" placeholder="Tìm kiếm nhanh người hiến máu theo Tên hoặc CCCD..." style="box-shadow: none;">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0" id="donorTable">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="px-4 py-3 text-secondary" style="font-weight: 600;">
+                                <div class="d-flex align-items-center">
+                                    <div class="icon-square-container"><i class="bi bi-person-fill text-danger"></i></div>Người hiến máu
+                                </div>
+                            </th>
+                            <th class="px-3 py-3 text-secondary" style="font-weight: 600;">
+                                <div class="d-flex align-items-center">
+                                    <div class="icon-square-container"><i class="bi bi-telephone-fill text-danger"></i></div>Thông tin liên hệ
+                                </div>
+                            </th>
+                            <th class="px-3 py-3 text-secondary" style="font-weight: 600;">
+                                <div class="d-flex align-items-center">
+                                    <div class="icon-square-container"><i class="bi bi-geo-alt-fill text-danger"></i></div>Địa điểm
+                                </div>
+                            </th>
+                            <th class="px-3 py-3 text-secondary" style="font-weight: 600;">
+                                <div class="d-flex align-items-center">
+                                    <div class="icon-square-container"><i class="bi bi-clock-fill text-danger"></i></div>Khung giờ hẹn
+                                </div>
+                            </th>
+                            <th class="py-3 text-secondary text-center" style="font-weight: 600;">Trạng thái</th>
+                            <th class="px-4 py-3 text-secondary text-center" style="font-weight: 600;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            var isFailed = item.LichHien?.trangThai == -1; // -1 là Không đạt / Bị hủy
+                            var isWaiting = item.LichHien?.trangThai == 0; // == 0 là Đang chờ
+                            var isReceived = item.LichHien?.trangThai > 0; // > 0 là Đã tiếp nhận
+                            
+                            <tr>
+                                <td class="px-4">
+                                    <div class="d-flex align-items-center text-dark" style="font-size: 1.05rem;">
+                                        <div class="icon-square-container"><i class="bi bi-person-fill text-danger"></i></div>@item.Donor?.User?.hoTen
+                                    </div>
+                                    <div class="d-flex align-items-center text-muted mt-1" style="font-size: 0.85rem;">
+                                        <div class="icon-square-container"><i class="bi bi-person-vcard text-danger"></i></div>CCCD: @item.Donor?.User?.cccd
+                                    </div>
+                                </td>
+                                <td class="px-3">
+                                    <div class="d-flex align-items-center text-dark">
+                                        <div class="icon-square-container"><i class="bi bi-telephone text-danger"></i></div>@item.Donor?.User?.soDienThoai
+                                    </div>
+                                    <div class="d-flex align-items-center text-muted mt-1" style="font-size: 0.85rem;">
+                                        <div class="icon-square-container"><i class="bi bi-envelope text-danger"></i></div>@item.Donor?.User?.tenDangNhap
+                                    </div>
+                                </td>
+                                <td class="px-3">
+                                    <div class="d-flex align-items-center text-dark" style="font-size: 0.95rem;">
+                                        <div class="icon-square-container"><i class="bi bi-geo-alt-fill text-danger"></i></div>@suKien?.benhVienToChuc
+                                    </div>
+                                    <div class="d-flex align-items-center text-muted mt-1" style="font-size: 0.85rem;">
+                                        <div class="icon-square-container"><i class="bi bi-building text-danger"></i></div>ĐVTC: Bệnh viện Trung Ương Đà Nẵng
+                                    </div>
+                                </td>
+                                <td class="px-3">
+                                    <div class="d-flex align-items-center text-dark" style="font-size: 0.9rem;">
+                                        <div class="icon-square-container"><i class="bi bi-clock text-danger"></i></div>@item.KhungThoiGian?.thoiGianMo?.ToString("HH:mm") - @item.KhungThoiGian?.thoiGianDong?.ToString("HH:mm")
+                                    </div>
+                                    <div class="d-flex align-items-center text-muted mt-1" style="font-size: 0.9rem;">
+                                        <div class="icon-square-container"><i class="bi bi-calendar3 text-danger"></i></div>@item.KhungThoiGian?.thoiGianMo?.ToString("dd/MM/yyyy")
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    @if (isFailed)
+                                    {
+                                        var lyDo = item.Donor?.LichSuHienMau?.OrderByDescending(l => l.ngayHien).FirstOrDefault(l => l.maSuKien == suKien?.maSuKien && l.trangthai == 0)?.ghichu;
+                                        <div class="text-danger fw-bold" style="font-size: 0.9rem;">
+                                            <i class="bi bi-x-circle-fill me-1"></i> Không đạt
+                                        </div>
+                                        @if (!string.IsNullOrEmpty(lyDo))
+                                        {
+                                            <div class="text-danger mt-1" style="font-size: 0.75rem; max-width: 140px; margin: 0 auto; white-space: normal; line-height: 1.2;">
+                                                (@lyDo)
+                                            </div>
+                                        }
+                                    }
+                                    else if (isReceived)
+                                    {
+                                        <div class="text-success fw-bold" style="font-size: 0.9rem;">
+                                            <i class="bi bi-check-circle-fill me-1"></i> Đã tiếp nhận
+                                        </div>
+                                    }
+                                    else if (isWaiting)
+                                    {
+                                        <div class="text-dark fw-bold" style="font-size: 0.9rem;">
+                                            <i class="bi bi-hourglass-split me-1"></i> Chờ tiếp nhận
+                                        </div>
+                                    }
+                                </td>
+                                <td class="px-4 text-center">
+                                    @if (isFailed)
+                                    {
+                                        <button class="btn btn-outline-danger btn-sm fw-bold px-3 rounded-pill" disabled style="cursor: not-allowed;">
+                                            <i class="bi bi-x-square me-1"></i> Đã hủy
+                                        </button>
+                                    }
+                                    else if (isReceived)
+                                    {
+                                        <button class="btn btn-outline-secondary btn-sm fw-bold px-3 rounded-pill" disabled style="cursor: not-allowed;">
+                                            <i class="bi bi-check2-all me-1"></i> Hoàn tất
+                                        </button>
+                                    }
+                                    else if (isWaiting)
+                                    {
+                                        <button class="btn btn-info text-white btn-sm fw-bold px-3 rounded-pill" 
+                                                onclick="xuLyHoSo({
+                                                    maLichHien: '@item.LichHien?.maLichHien',
+                                                    hoTen: '@item.Donor?.User?.hoTen',
+                                                    cccd: '@item.Donor?.User?.cccd',
+                                                    gioiTinh: @(item.Donor?.User?.gioiTinh == true ? "true" : "false"),
+                                                    ngaySinh: '@item.Donor?.User?.ngaySinh.ToString("yyyy-MM-dd")',
+                                                    phone: '@item.Donor?.User?.soDienThoai',
+                                                    diaChi: '@item.Donor?.User?.diaChi'
+                                                })">
+                                            <i class="bi bi-pencil-square me-1"></i> Xử lý hồ sơ
+                                        </button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                @if (!Model.Any())
+                {
+                    <div class="text-center py-5 text-muted">
+                        <i class="bi bi-inbox fs-1 d-block mb-3"></i>
+                        Chưa có dữ liệu lịch hẹn nào cho sự kiện này.
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <!-- SECTION 2: SÀNG LỌC -->
+    <div id="step2Content" style="display: none;">
+        <!-- Thẻ lớn bao trùm toàn bộ Danh sách & Form sàng lọc -->
+        <div class="card shadow-sm border-0" style="border-radius: 16px; background-color: #ffffff; overflow: hidden; border: 2px solid #495057 !important;">
+            <!-- Header ngang chung cho cả 2 phần -->
+            <div class="card-header border-0 p-0" style="background-color: #ffffff;">
+                <div class="row g-0 align-items-stretch border-bottom">
+                    <div class="col-md-4 border-end p-3 d-flex align-items-center bg-light">
+                        <h6 class="fw-bold text-dark mb-0 d-flex align-items-center">
+                            <div class="icon-square-container"><i class="bi bi-list-ul text-danger fs-5"></i></div> Danh sách chờ khám
+                        </h6>
+                    </div>
+                    <div class="col-md-8 p-3 d-flex justify-content-between align-items-center bg-white">
+                        <h6 class="mb-0 fw-bold text-dark d-flex align-items-center" id="screeningDonorName"><div class="icon-square-container"><i class="bi bi-person-circle text-danger fs-5"></i></div> Vui lòng chọn người hiến máu</h6>
+                        <span class="badge bg-danger text-white fw-bold px-3 py-1 rounded-pill" id="screeningDonationCount">Lần hiến thứ --</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phần Thông tin hành chính & Danh sách chờ khám (ngang hàng) -->
+            <div class="row g-0 align-items-stretch border-bottom">
+                <!-- Cột trái: Danh sách chờ khám -->
+                <div class="col-md-4 border-end bg-light">
+                    <div class="p-3" style="max-height: 500px; overflow-y: auto;">
+                        <h6 class="fw-bold text-dark mb-3 d-flex align-items-center" style="font-size: 0.9rem;">
+                            <div class="icon-square-container-sm"><i class="bi bi-list-ul text-danger"></i></div>
+                            <span>Danh sách</span>
+                        </h6>
+                        <div class="d-flex flex-column gap-2">
+                            @foreach (var item in Model.Where(m => m.LichHien?.trangThai == 1))
+                            {
+                                var lanHien = item.Donor?.LichSuHienMau?.Count() ?? 0;
+                                var canNangStr = item.Donor?.CanNang != null ? item.Donor.CanNang.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) : "";
+                                var gioiTinh = item.Donor?.User?.gioiTinh == true ? "Nam" : "Nữ";
+                                var ngaySinhStr = item.Donor?.User?.ngaySinh.ToString("dd/MM/yyyy") ?? "";
+                                var cccdStr = item.Donor?.User?.cccd ?? "";
+                                var phoneStr = item.Donor?.User?.soDienThoai ?? "";
+                                var diaChiStr = item.Donor?.User?.diaChi ?? "";
+
+                                <div class="p-2 bg-light rounded-2 donor-list-item position-relative left-card-hover" 
+                                     style="cursor: pointer; border: 1px solid #495057; font-size: 0.85rem;"
+                                     onclick="loadScreeningData(this, '@item.LichHien?.maLichHien', '@item.Donor?.User?.hoTen', '@(item.Donor?.chieuCao)', '@canNangStr', '@item.Donor?.nhomMau', @(lanHien + 1), '@cccdStr', '@phoneStr', '@ngaySinhStr', '@gioiTinh', '@diaChiStr')">
+                                    <div class="fw-bold text-dark" style="font-size: 0.95rem;">@item.Donor?.User?.hoTen</div>
+                                    <div class="text-muted" style="font-size: 0.8rem;"><i class="bi bi-gender-ambiguous me-1"></i>@gioiTinh</div>
+                                    <span class="badge bg-warning text-dark position-absolute top-0 end-0 mt-2 me-2" style="font-size: 0.7rem;">Chờ</span>
+                                </div>
+                            }
+                            @if(!Model.Any(m => m.LichHien?.trangThai == 1))
+                            {
+                                <div class="text-center py-4 text-muted small w-100">Không có người chờ khám</div>
+                            }
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Cột phải: 4 thẻ thông tin hành chính -->
+                <div class="col-md-8 bg-white p-3">
+                    <div class="row g-2">
+                        <div class="col-md-4">
+                            <div class="p-2 border rounded-3 bg-light h-100">
+                                <div class="d-flex align-items-center mb-1">
+                                    <div class="icon-square-container-sm"><i class="bi bi-card-list text-danger"></i></div>
+                                    <label class="form-label text-muted small fw-bold mb-0">SỐ CCCD/CMND</label>
+                                </div>
+                                <div id="slCCCD" class="fw-bold text-dark" style="font-size: 0.95rem; padding-left: 32px;">--</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-2 border rounded-3 bg-light h-100">
+                                <div class="d-flex align-items-center mb-1">
+                                    <div class="icon-square-container-sm"><i class="bi bi-telephone text-danger"></i></div>
+                                    <label class="form-label text-muted small fw-bold mb-0">SỐ ĐIỆN THOẠI</label>
+                                </div>
+                                <div id="slPhone" class="fw-bold text-dark" style="font-size: 0.95rem; padding-left: 32px;">--</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-2 border rounded-3 bg-light h-100">
+                                <div class="d-flex align-items-center mb-1">
+                                    <div class="icon-square-container-sm"><i class="bi bi-calendar3 text-danger"></i></div>
+                                    <label class="form-label text-muted small fw-bold mb-0">NGÀY SINH</label>
+                                </div>
+                                <div id="slDOB" class="fw-bold text-dark" style="font-size: 0.95rem; padding-left: 32px;">--</div>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="p-2 border rounded-3 bg-light h-100">
+                                <div class="d-flex align-items-center mb-1">
+                                    <div class="icon-square-container-sm"><i class="bi bi-geo-alt-fill text-danger"></i></div>
+                                    <label class="form-label text-muted small fw-bold mb-0">NƠI Ở</label>
+                                </div>
+                                <div id="slAddress" class="fw-bold text-dark" style="font-size: 0.95rem; padding-left: 32px;">--</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Body: Form nhập liệu Sàng lọc -->
+            <div class="row g-0 align-items-stretch">
+                <!-- Cột phải: Form nhập liệu Sàng lọc (full width) -->
+                <div class="col-12 bg-white">
+                    <div class="p-3">
+                        <input type="hidden" id="slMaLichHien">
+                        
+                        <div class="row gx-4 mb-2">
+                        <!-- Chỉ số sinh tồn -->
+                        <div class="col-md-4 border-end pe-md-4">
+                            <h6 class="fw-bold text-dark mb-3 text-uppercase d-flex align-items-center" style="font-size: 0.9rem;">
+                                <div class="icon-square-container-sm"><i class="bi bi-heart-pulse-fill text-danger"></i></div> Chỉ số sinh tồn
+                            </h6>
+                            <div class="row g-2">
+                                <div class="col-12 d-flex gap-2">
+                                    <div class="w-50">
+                                        <div class="d-flex align-items-center mb-1">
+                                            <div class="icon-square-container-sm"><i class="bi bi-speedometer2 text-danger"></i></div>
+                                            <label class="form-label small fw-bold text-secondary mb-0">Cân nặng</label>
+                                        </div>
+                                        <div class="input-group input-group-sm">
+                                            <input type="number" class="form-control bg-light border-end-0" id="slCanNang" oninput="calculateBMI()">
+                                            <span class="input-group-text bg-light fw-bold text-secondary">kg</span>
+                                        </div>
+                                    </div>
+                                    <div class="w-50">
+                                        <div class="d-flex align-items-center mb-1">
+                                            <div class="icon-square-container-sm"><i class="bi bi-rulers text-danger"></i></div>
+                                            <label class="form-label small fw-bold text-secondary mb-0">Chiều cao</label>
+                                        </div>
+                                        <div class="input-group input-group-sm">
+                                            <input type="number" class="form-control bg-light border-end-0" id="slChieuCao" oninput="calculateBMI()">
+                                            <span class="input-group-text bg-light fw-bold text-secondary">cm</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="p-2 bg-light rounded-3 d-flex align-items-center border">
+                                        <div class="icon-square-container-sm"><i class="bi bi-calculator text-danger"></i></div>
+                                        <span class="small text-secondary mb-0 me-1">Chỉ số BMI:</span>
+                                        <span class="text-dark" id="slBMIResult" style="font-size: 0.95rem;">--</span>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="d-flex align-items-center mb-1">
+                                        <div class="icon-square-container-sm"><i class="bi bi-heart-pulse text-danger"></i></div>
+                                        <label class="form-label small fw-bold text-secondary mb-0">Huyết áp (mmHg)</label>
+                                    </div>
+                                    <input type="text" class="form-control form-control-sm bg-light" id="slHuyetAp" onchange="validateVitals()">
+                                </div>
+                                <div class="col-6">
+                                    <div class="d-flex align-items-center mb-1">
+                                        <div class="icon-square-container-sm"><i class="bi bi-activity text-danger"></i></div>
+                                        <label class="form-label small fw-bold text-secondary mb-0">Mạch (l/p)</label>
+                                    </div>
+                                    <input type="number" class="form-control form-control-sm bg-light" id="slMach" onchange="validateVitals()">
+                                </div>
+                                <div class="col-6">
+                                    <div class="d-flex align-items-center mb-1">
+                                        <div class="icon-square-container-sm"><i class="bi bi-thermometer-half text-danger"></i></div>
+                                        <label class="form-label small fw-bold text-secondary mb-0">Nhiệt độ (°C)</label>
+                                    </div>
+                                    <input type="number" step="0.1" class="form-control form-control-sm bg-light" id="slNhietDo" onchange="validateVitals()">
+                                </div>
+                                <div class="col-6">
+                                    <div class="d-flex align-items-center mb-1">
+                                        <div class="icon-square-container-sm"><i class="bi bi-droplet-fill text-danger"></i></div>
+                                        <label class="form-label small fw-bold text-secondary mb-0">Nhóm máu</label>
+                                    </div>
+                                    <select class="form-select form-select-sm bg-light" id="slNhomMau">
+                                        <option value="">Chưa xác định</option>
+                                        <option value="A+">A Rh(D)+</option>
+                                        <option value="A-">A Rh(D)-</option>
+                                        <option value="B+">B Rh(D)+</option>
+                                        <option value="B-">B Rh(D)-</option>
+                                        <option value="O+">O Rh(D)+</option>
+                                        <option value="O-">O Rh(D)-</option>
+                                        <option value="AB+">AB Rh(D)+</option>
+                                        <option value="AB-">AB Rh(D)-</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Khảo sát y tế -->
+                        <div class="col-md-8 ps-md-4">
+                            <h6 class="fw-bold text-dark mb-3 text-uppercase d-flex align-items-center" style="font-size: 0.9rem;">
+                                <div class="icon-square-container-sm"><i class="bi bi-clipboard2-pulse-fill text-danger"></i></div> Sàng lọc bệnh lây qua đường máu
+                            </h6>
+                            
+                            <div class="p-2 bg-light rounded-3 border mb-2 d-flex justify-content-between align-items-center">
+                                <span class="small fw-bold text-dark">1. Nhiễm HIV/AIDS?</span>
+                                <div class="btn-group" role="group">
+                                    <input type="radio" class="btn-check" name="slCau1" id="slCau1_Yes" value="true" onchange="validateVitals()">
+                                    <label class="btn btn-outline-danger btn-sm px-2" for="slCau1_Yes">Có</label>
+                                    <input type="radio" class="btn-check" name="slCau1" id="slCau1_No" value="false" checked onchange="validateVitals()">
+                                    <label class="btn btn-outline-success btn-sm px-2" for="slCau1_No">Không</label>
+                                </div>
+                            </div>
+
+                            <div class="p-2 bg-light rounded-3 border mb-2 d-flex justify-content-between align-items-center">
+                                <span class="small fw-bold text-dark">2. Viêm gan B?</span>
+                                <div class="btn-group" role="group">
+                                    <input type="radio" class="btn-check" name="slCau2" id="slCau2_Yes" value="true" onchange="validateVitals()">
+                                    <label class="btn btn-outline-danger btn-sm px-2" for="slCau2_Yes">Có</label>
+                                    <input type="radio" class="btn-check" name="slCau2" id="slCau2_No" value="false" checked onchange="validateVitals()">
+                                    <label class="btn btn-outline-success btn-sm px-2" for="slCau2_No">Không</label>
+                                </div>
+                            </div>
+
+                            <div class="p-2 bg-light rounded-3 border mb-2 d-flex justify-content-between align-items-center">
+                                <span class="small fw-bold text-dark">3. Viêm gan C?</span>
+                                <div class="btn-group" role="group">
+                                    <input type="radio" class="btn-check" name="slCau3" id="slCau3_Yes" value="true" onchange="validateVitals()">
+                                    <label class="btn btn-outline-danger btn-sm px-2" for="slCau3_Yes">Có</label>
+                                    <input type="radio" class="btn-check" name="slCau3" id="slCau3_No" value="false" checked onchange="validateVitals()">
+                                    <label class="btn btn-outline-success btn-sm px-2" for="slCau3_No">Không</label>
+                                </div>
+                            </div>
+                            
+                            <div class="p-2 bg-light rounded-3 border mb-2 d-flex justify-content-between align-items-center">
+                                <span class="small fw-bold text-dark">4. Giang mai?</span>
+                                <div class="btn-group" role="group">
+                                    <input type="radio" class="btn-check" name="slCau4" id="slCau4_Yes" value="true" onchange="validateVitals()">
+                                    <label class="btn btn-outline-danger btn-sm px-2" for="slCau4_Yes">Có</label>
+                                    <input type="radio" class="btn-check" name="slCau4" id="slCau4_No" value="false" checked onchange="validateVitals()">
+                                    <label class="btn btn-outline-success btn-sm px-2" for="slCau4_No">Không</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tổng kết -->
+                    <div class="p-3 mt-3 rounded-3 border" style="background-color: #f8f9fa;">
+                        <div class="row align-items-center">
+                            <div class="col-md-7 mb-2 mb-md-0">
+                                <div class="d-flex flex-column">
+                                    <h6 class="mb-2 fw-bold text-dark text-uppercase">Đánh giá sàng lọc:</h6>
+                                    <div class="form-check form-switch d-flex align-items-center mb-3" style="padding-left: 3rem;">
+                                        <input class="form-check-input border-success" type="checkbox" role="switch" id="slDanhGia" checked onchange="toggleDanhGia(this)" style="width: 3rem; height: 1.5rem; margin-left: -3rem; background-color: #198754;">
+                                        <label class="form-check-label fw-bold text-success ms-3" for="slDanhGia" id="slDanhGiaLabel" style="font-size: 1.1rem;">ĐỦ ĐIỀU KIỆN HIẾN MÁU</label>
+                                    </div>
+                                    <div id="slLyDoContainer" style="display: none;">
+                                        <label class="form-label small fw-bold text-danger">Lý do không đạt yêu cầu <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control form-control-sm border-danger" id="slLyDo" placeholder="Nhập lý do chi tiết...">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-5 text-md-end mt-auto">
+                                <button class="btn btn-success btn-sm fw-bold px-3 py-2 shadow-sm w-100 w-md-auto" id="btnHoanTatSangLoc" style="border-radius: 8px;" disabled>
+                                    <i class="bi bi-check2-circle me-1 fs-6"></i>HOÀN TẤT
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION 3: LẤY MÁU -->
+    <div id="step3Content" style="display: none;">
+        <div class="card shadow-sm border-0" style="border-radius: 16px; background-color: #ffffff; overflow: hidden; border: 2px solid #495057 !important;">
+            <!-- Header ngang -->
+            <div class="card-header border-0 p-0" style="background-color: #ffffff;">
+                <div class="row g-0 align-items-stretch border-bottom">
+                    <div class="col-md-4 border-end p-3 d-flex align-items-center bg-light">
+                        <h6 class="fw-bold text-dark mb-0 d-flex align-items-center">
+                            <div class="icon-square-container"><i class="bi bi-droplet-half text-danger fs-5"></i></div> Danh sách chờ lấy máu
+                        </h6>
+                    </div>
+                    <div class="col-md-8 p-3 d-flex justify-content-between align-items-center bg-white">
+                        <h6 class="mb-0 fw-bold text-dark d-flex align-items-center" id="bcDonorName">
+                            <div class="icon-square-container"><i class="bi bi-person-circle text-danger fs-5"></i></div> Vui lòng chọn người hiến máu
+                        </h6>
+                        <span class="badge bg-danger text-white fw-bold px-3 py-1 rounded-pill" id="bcDonationCount">Lần hiến thứ --</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nội dung chính -->
+            <div class="row g-0 align-items-stretch">
+                <!-- Cột trái: Danh sách chờ lấy máu (Trạng thái == 2) -->
+                <div class="col-md-4 border-end bg-light">
+                    <div class="p-3" style="max-height: 600px; overflow-y: auto;">
+                        <h6 class="fw-bold text-dark mb-3 d-flex align-items-center" style="font-size: 0.9rem;">
+                            <div class="icon-square-container-sm"><i class="bi bi-list-ul text-danger"></i></div>
+                            <span>Danh sách</span>
+                        </h6>
+                        <div class="d-flex flex-column gap-2" id="bcDonorList">
+                            @foreach (var item in Model.Where(m => m.LichHien?.trangThai == 2))
+                            {
+                                var lanHien = item.Donor?.LichSuHienMau?.Count() ?? 0;
+                                var canNangStr = item.Donor?.CanNang != null ? item.Donor.CanNang.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) : "0";
+                                var chieuCaoStr = item.Donor?.chieuCao?.ToString() ?? "0";
+                                var gioiTinh = item.Donor?.User?.gioiTinh == true ? "Nam" : "Nữ";
+                                var ngaySinhStr = item.Donor?.User?.ngaySinh.ToString("dd/MM/yyyy") ?? "";
+                                var diaChiStr = item.Donor?.User?.diaChi ?? "";
+
+                                <div class="p-2 bg-light rounded-2 bc-list-item position-relative left-card-hover" 
+                                     style="cursor: pointer; border: 1px solid #495057; font-size: 0.85rem;"
+                                     onclick="loadBloodCollectionData(this, '@item.LichHien?.maLichHien', '@item.Donor?.User?.hoTen', '@chieuCaoStr', '@canNangStr', @(lanHien + 1), '@ngaySinhStr', '@gioiTinh', '@diaChiStr', '')">
+                                    <div class="fw-bold text-dark" style="font-size: 0.95rem;">@item.Donor?.User?.hoTen</div>
+                                    <div class="text-muted" style="font-size: 0.8rem;"><i class="bi bi-gender-ambiguous me-1"></i>@gioiTinh</div>
+                                    <span class="badge bg-warning text-dark position-absolute top-0 end-0 mt-2 me-2" style="font-size: 0.7rem;">Chờ lấy máu</span>
+                                </div>
+                            }
+                            @if(!Model.Any(m => m.LichHien?.trangThai == 2))
+                            {
+                                <div class="text-center py-4 text-muted small w-100">Không có người chờ lấy máu</div>
+                            }
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Cột phải: Giao diện Lấy máu -->
+                <div class="col-md-8 bg-white d-flex flex-column">
+                    <div class="p-3 flex-grow-1">
+                        <input type="hidden" id="bcMaLichHien">
+                        <input type="hidden" id="bcMaPhieu">
+                        <input type="hidden" id="bcTheTichChon" value="0">
+                        <input type="hidden" id="bcThoiDiemLay">
+                        <input type="hidden" id="bcThoiLuong" value="0">
+                        
+                        <!-- Thông tin hành chính -->
+                        <div class="row g-2 mb-5 mt-1 align-items-stretch">
+                            <div class="col-md-4">
+                                <div class="p-2 border rounded-3 bg-white h-100 shadow-sm d-flex flex-column justify-content-center">
+                                    <div class="d-flex align-items-center mb-1">
+                                        <div class="icon-square-container-sm"><i class="bi bi-rulers text-danger"></i></div>
+                                        <label class="form-label text-muted small fw-bold mb-0">CHIỀU CAO</label>
+                                    </div>
+                                    <div id="bcChieuCao" class="fw-bold text-dark" style="font-size: 1.05rem; padding-left: 32px;">-- cm</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="p-2 border rounded-3 bg-white h-100 shadow-sm d-flex flex-column justify-content-center">
+                                    <div class="d-flex align-items-center mb-1">
+                                        <div class="icon-square-container-sm"><i class="bi bi-speedometer2 text-danger"></i></div>
+                                        <label class="form-label text-muted small fw-bold mb-0">CÂN NẶNG</label>
+                                    </div>
+                                    <div id="bcCanNang" class="fw-bold text-dark" style="font-size: 1.05rem; padding-left: 32px;">-- kg</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="p-2 border rounded-3 bg-white h-100 shadow-sm d-flex flex-column justify-content-center">
+                                    <div class="d-flex align-items-center mb-1">
+                                        <div class="icon-square-container-sm"><i class="bi bi-calendar3 text-danger"></i></div>
+                                        <label class="form-label text-muted small fw-bold mb-0">NGÀY SINH</label>
+                                    </div>
+                                    <div id="bcDOB" class="fw-bold text-dark" style="font-size: 1.05rem; padding-left: 32px;">--</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Khu vực thao tác cốt lõi -->
+                        <div class="row g-4 mb-4">
+                            <!-- Khởi tạo vật tư -->
+                            <div class="col-md-6 border-end pe-md-4" style="margin-top: 40px;">
+                                <h6 class="fw-bold text-dark mb-4 pb-2 text-uppercase d-flex" style="font-size: 1.1rem; height: 44px; align-items: center; justify-content: flex-start; white-space: nowrap;">
+                                
+                                </h6>
+                                <div class="mb-5 pb-3">
+                                    <label class="form-label fw-bold text-secondary" style="font-size: 1rem;">Mã vạch túi máu</label>
+                                    <input type="text" class="form-control border-dark fs-5 py-3" id="bcMaTuiMau" placeholder="Nhập hoặc quét mã túi máu..." style="background-color: #fff9f9;">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold text-secondary mb-3" style="font-size: 1rem;">Thể tích máu dự kiến (ml)</label>
+                                    <div class="d-flex gap-2">
+                                        <div class="volume-card flex-fill text-center py-4 fs-5 fw-bold text-dark" onclick="selectVolume(this, 250)">250 ml</div>
+                                        <div class="volume-card flex-fill text-center py-4 fs-5 fw-bold text-dark" onclick="selectVolume(this, 350)">350 ml</div>
+                                        <div class="volume-card flex-fill text-center py-4 fs-5 fw-bold text-dark" onclick="selectVolume(this, 450)">450 ml</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Bấm thời gian -->
+                            <div class="col-md-6 ps-md-4">
+                                <h6 class="fw-bold text-dark mb-4 pb-2 text-uppercase d-flex" style="font-size: 1.1rem; height: 44px; align-items: center; justify-content: flex-start; white-space: nowrap;">
+                                    <div class="icon-square-container"><i class="bi bi-stopwatch text-danger"></i></div> BẤM THỜI GIAN LẤY MÁU
+                                </h6>
+                                <div class="p-5 bg-light rounded-3 border mb-4 d-flex align-items-center justify-content-center" style="height: 200px;">
+                                    <div class="timer-display" id="bcTimerDisplay" style="font-size: 5.5rem;">00:00</div>
+                                </div>
+                                <div class="d-flex gap-2 justify-content-center">
+                                    <button class="btn btn-primary fw-bold px-3 py-4 fs-5 w-50 shadow-sm" id="btnStartTimer" onclick="startBloodTimer()"><i class="bi bi-play-fill me-1"></i> Bắt đầu</button>
+                                    <button class="btn btn-danger fw-bold px-3 py-4 fs-5 w-50 shadow-sm" id="btnStopTimer" onclick="stopBloodTimer()" disabled><i class="bi bi-stop-fill me-1"></i> Kết thúc</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Đánh giá kết quả (Footer) -->
+                    <div class="p-4 pb-5 border-top mt-auto" style="background-color: #f8f9fa;">
+                        <div class="row align-items-center">
+                            <div class="col-md-8 mb-2 mb-md-0">
+                                <div class="d-flex flex-column">
+                                    <div class="form-check form-switch d-flex align-items-center mb-2" style="padding-left: 3rem;">
+                                        <input class="form-check-input border-success" type="checkbox" role="switch" id="bcDanhGia" checked onchange="toggleBCStatus(this)" style="width: 3rem; height: 1.5rem; margin-left: -3rem; background-color: #198754;">
+                                        <label class="form-check-label fw-bold text-success ms-3" for="bcDanhGia" id="bcDanhGiaLabel" style="font-size: 1.1rem;">LẤY MÁU THÀNH CÔNG</label>
+                                    </div>
+                                    <input type="text" class="form-control form-control-sm border-danger" id="bcGhiChu" placeholder="Nhập lý do sự cố (Bắt buộc)..." style="display: none;" oninput="checkBloodCollectionReady()">
+                                </div>
+                            </div>
+                            <div class="col-md-4 text-md-end mt-auto">
+                                <button class="btn btn-success fw-bold px-4 py-3 shadow w-100" id="btnHoanTatLayMau" style="border-radius: 8px; font-size: 1.1rem;" disabled>
+                                    <i class="bi bi-check-circle-fill me-2 fs-5"></i>HOÀN TẤT
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<!-- MODAL TIẾP NHẬN & XÁC MINH HỒ SƠ -->
+<div class="modal fade" id="modalXuLyHoSo" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+            <div class="modal-header bg-white border-0 pt-4 px-4">
+                <h5 class="modal-title fw-bold text-dark d-flex align-items-center" style="font-size: 1.5rem;">
+                    <i class="bi bi-file-earmark-check-fill text-danger me-2 fs-2"></i>
+                    TIẾP NHẬN & XÁC MINH HỒ SƠ
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="row g-4 align-items-stretch">
+                    <!-- Cột trái: Thông tin lưu ý & Điều kiện -->
+                    <div class="col-md-4">
+                        <div class="d-flex flex-column justify-content-between h-100">
+                            <div class="p-4 shadow-sm left-card-hover m-0" style="border-radius: 15px; background-color: #fff5f5; border: 2px solid #feb2b2; cursor: default;">
+                                <h6 class="fw-bold text-danger mb-3 text-uppercase d-flex align-items-center" style="font-size: 0.85rem; letter-spacing: 1px;">
+                                    <i class="bi bi-info-circle-fill me-2"></i> Thông tin Lưu ý
+                                </h6>
+                                <div class="mb-3 d-flex align-items-center">
+                                    <i class="bi bi-exclamation-circle-fill text-danger me-2"></i>
+                                    <span class="text-dark small">Kiểm tra kỹ thông tin cá nhân</span>
+                                </div>
+                                <div class="mb-3 d-flex align-items-center">
+                                    <i class="bi bi-exclamation-circle-fill text-danger me-2"></i>
+                                    <span class="text-dark small">Đối chiếu CCCD/CMND bản gốc</span>
+                                </div>
+                                <div class="mb-3 d-flex align-items-center">
+                                    <i class="bi bi-exclamation-circle-fill text-danger me-2"></i>
+                                    <span class="text-dark small">Ăn nhẹ trước khi hiến máu</span>
+                                </div>
+                            </div>
+
+                            <div class="p-4 shadow-sm left-card-hover m-0" style="border-radius: 15px; background-color: #fff5f5; border: 2px solid #feb2b2; cursor: default;">
+                            <h6 class="fw-bold text-danger mb-3 text-uppercase d-flex align-items-center" style="font-size: 0.85rem; letter-spacing: 1px;">
+                                <i class="bi bi-shield-check me-2"></i> Điều kiện hiến máu cơ bản
+                            </h6>
+                            <div class="mb-3 d-flex align-items-center">
+                                <i class="bi bi-check-circle-fill text-danger me-2"></i>
+                                <span class="text-dark small">Khoảng cách hiến máu > 84 ngày (12 tuần)</span>
+                            </div>
+                            <div class="mb-3 d-flex align-items-center">
+                                <i class="bi bi-check-circle-fill text-danger me-2"></i>
+                                <span class="text-dark small">Độ tuổi từ 18 đến 60 tuổi</span>
+                            </div>
+                            <hr class="text-danger opacity-25">
+                            <div class="text-muted small">
+                                <i class="bi bi-clock-history me-1"></i> Lần hiến gần nhất: <strong class="text-danger">15/01/2026</strong>
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+
+                    <!-- Cột phải: Biểu mẫu thông tin -->
+                    <div class="col-md-8 d-flex">
+                        <div class="p-4 h-100 w-100 shadow-sm m-0" style="border-radius: 15px; background-color: #ffffff;">
+                            <h6 class="fw-bold text-dark mt-0 mb-5 text-uppercase d-flex align-items-center" style="font-size: 1rem; letter-spacing: 1px; line-height: 1.2;">
+                                <i class="bi bi-person-badge-fill me-2 text-danger" style="font-size: 1.15rem;"></i> Thông tin người hiến máu
+                            </h6>
+                            <form id="formConfirmDonor">
+                                <input type="hidden" id="modalMaLichHien">
+                                <div class="row g-3">
+                                    <!-- Họ tên hàng đầu tiên -->
+                                    <div class="col-12 mb-2">
+                                        <label class="form-label text-dark" style="font-size: 0.95rem;"><i class="bi bi-person me-1"></i>HỌ VÀ TÊN</label>
+                                        <input type="text" id="modalHoTen" class="form-control form-control-lg bg-light" readonly style="font-size: 1.4rem; border: 2px solid #dee2e6; color: #000000; font-weight: normal;">
+                                    </div>
+                                    
+                                    <!-- Chia đôi: CCCD & Giới tính -->
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label text-dark" style="font-size: 0.95rem;"><i class="bi bi-card-list me-1"></i>SỐ CCCD/CMND</label>
+                                            <input type="text" id="modalCCCD" class="form-control form-control-lg border-secondary-subtle bg-light" readonly style="font-size: 1.1rem; color: #000000; font-weight: normal;">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label text-dark" style="font-size: 0.95rem;"><i class="bi bi-gender-ambiguous me-1"></i>GIỚI TÍNH</label>
+                                            <select id="modalGioiTinh" class="form-select form-select-lg border-secondary-subtle bg-light" style="font-size: 1.1rem; color: #000000; font-weight: normal;">
+                                                <option value="true">Nam</option>
+                                                <option value="false">Nữ</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <!-- Chia đôi: Ngày sinh & SĐT -->
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label text-dark" style="font-size: 0.95rem;"><i class="bi bi-calendar3 me-1"></i>NGÀY SINH</label>
+                                            <input type="date" id="modalNgaySinh" class="form-control form-control-lg border-secondary-subtle bg-light" style="font-size: 1.1rem; color: #000000; font-weight: normal;">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label text-dark" style="font-size: 0.95rem;"><i class="bi bi-telephone me-1"></i>SỐ ĐIỆN THOẠI</label>
+                                            <input type="text" id="modalPhone" class="form-control form-control-lg border-secondary-subtle bg-light" style="font-size: 1.1rem; color: #000000; font-weight: normal;">
+                                        </div>
+                                    </div>
+
+                                    <!-- Địa chỉ -->
+                                    <div class="col-12">
+                                        <label class="form-label text-dark" style="font-size: 0.95rem;"><i class="bi bi-geo-alt me-1"></i>ĐỊA CHỈ THƯỜNG TRÚ</label>
+                                        <input type="text" id="modalDiaChi" class="form-control form-control-lg border-secondary-subtle bg-light" style="font-size: 1.1rem; color: #000000; font-weight: normal;">
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-0 p-4">
+                <button type="button" class="btn btn-light px-4 fw-bold text-secondary" data-bs-dismiss="modal">ĐÓNG</button>
+                <button type="button" class="btn btn-danger px-5 py-2 fw-bold shadow" id="btnConfirmAndPrint" style="background-color: #dc3545; border-radius: 10px; border: none;">
+                    <i class="bi bi-check-square-fill me-2"></i> XÁC NHẬN VÀ IN PHIẾU ĐĂNG KÝ
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    // Hiển thị Modal và điền dữ liệu
+    function xuLyHoSo(data) {
+        document.getElementById('modalMaLichHien').value = data.maLichHien;
+        document.getElementById('modalHoTen').value = data.hoTen;
+        document.getElementById('modalCCCD').value = data.cccd;
+        document.getElementById('modalGioiTinh').value = data.gioiTinh.toString();
+        document.getElementById('modalNgaySinh').value = data.ngaySinh;
+        document.getElementById('modalPhone').value = data.phone;
+        document.getElementById('modalDiaChi').value = data.diaChi;
+        
+        var myModal = new bootstrap.Modal(document.getElementById('modalXuLyHoSo'));
+        myModal.show();
+    }
+
+    // Xử lý xác nhận cập nhật Database
+    document.getElementById('btnConfirmAndPrint').addEventListener('click', function() {
+        const maLichHien = document.getElementById('modalMaLichHien').value;
+        
+        fetch('/Doctor/ConfirmReception?maLichHien=' + maLichHien, {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(result => {
+            if (result.success) {
+                bootstrap.Modal.getInstance(document.getElementById('modalXuLyHoSo')).hide();
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Thành công',
+                    text: 'Hồ sơ đã được tiếp nhận và xác minh!',
+                    confirmButtonColor: '#dc3545'
+                }).then(() => {
+                    location.reload(); // Tải lại trang để cập nhật thống kê và danh sách
+                });
+            } else {
+                alert('Lỗi: ' + result.message);
+            }
+        });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', function() {
+        const filter = this.value.toLowerCase().trim();
+        const rows = document.querySelectorAll('#donorTable tbody tr:not(#noResultRow)');
+        let hasMatch = false;
+
+        rows.forEach(row => {
+            // Tập trung tìm kiếm vào cột "Người hiến máu" (Cột 1) bao gồm Tên và CCCD
+            const donorInfo = row.querySelector('td:nth-child(1)');
+            const text = donorInfo ? donorInfo.textContent.toLowerCase() : "";
+            
+            if (text.includes(filter)) {
+                row.style.display = '';
+                hasMatch = true;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+
+        // Hiển thị thông báo khi không tìm thấy kết quả nào
+        let noResultRow = document.getElementById('noResultRow');
+        if (!hasMatch && filter !== "") {
+            if (!noResultRow) {
+                const tbody = document.querySelector('#donorTable tbody');
+                noResultRow = document.createElement('tr');
+                noResultRow.id = 'noResultRow';
+                noResultRow.innerHTML = `<td colspan="6" class="text-center py-5 text-muted">
+                    <i class="bi bi-search fs-2 d-block mb-2"></i>
+                    Không tìm thấy kết quả phù hợp cho "${filter}"
+                </td>`;
+                tbody.appendChild(noResultRow);
+            }
+            noResultRow.style.display = '';
+        } else if (noResultRow) {
+            noResultRow.style.display = 'none';
+        }
+    });
+
+    // JS logic for Tab Switching
+    function switchStep(step) {
+        document.querySelectorAll('[id^="btnStep"]').forEach(btn => {
+            btn.className = "btn btn-outline-secondary fw-bold px-4 py-2 border d-flex align-items-center step-btn-hover";
+            btn.style.backgroundColor = "white";
+            btn.style.color = "#6c757d";
+            btn.querySelector('span').className = "me-2 d-flex align-items-center justify-content-center bg-secondary text-white rounded-circle fw-bold";
+        });
+
+        const activeBtn = document.getElementById('btnStep' + step);
+        activeBtn.className = "btn btn-success fw-bold px-4 py-2 shadow-sm d-flex align-items-center step-btn-hover";
+        activeBtn.style.backgroundColor = "";
+        activeBtn.style.color = "";
+        activeBtn.querySelector('span').className = "me-2 d-flex align-items-center justify-content-center bg-white text-success rounded-circle fw-bold";
+
+        document.getElementById('step1Content').style.display = "none";
+        document.getElementById('step2Content').style.display = "none";
+        document.getElementById('step3Content').style.display = "none";
+
+        if (step === 1) {
+            document.getElementById('step1Content').style.display = "";
+        } else if (step === 2) {
+            document.getElementById('step2Content').style.display = "";
+        } else if (step === 3) {
+            document.getElementById('step3Content').style.display = "";
+        }
+    }
+
+    // JS for Screening Logic
+    function calculateBMI() {
+        const w = parseFloat(document.getElementById('slCanNang').value);
+        const h = parseFloat(document.getElementById('slChieuCao').value) / 100;
+        const res = document.getElementById('slBMIResult');
+
+        if (w > 0 && h > 0) {
+            const bmi = (w / (h * h)).toFixed(1);
+            let status = "";
+            if (bmi < 18.5) status = "Thiếu cân";
+            else if (bmi < 24.9) status = "Bình thường";
+            else if (bmi < 29.9) status = "Thừa cân";
+            else status = "Béo phì";
+            res.innerText = bmi + " - " + status;
+            res.setAttribute('data-bmi', bmi);
+        } else {
+            res.innerText = "--";
+            res.removeAttribute('data-bmi');
+        }
+    }
+
+    function validateVitals() {
+        let isValid = true;
+        let reasons = [];
+
+        const bp = document.getElementById('slHuyetAp').value.trim();
+        if (bp && bp.includes('/')) {
+            const parts = bp.split('/');
+            const systolic = parseInt(parts[0]);
+            const diastolic = parseInt(parts[1]);
+
+            if (!isNaN(systolic) && (systolic < 100 || systolic > 160)) {
+                isValid = false;
+                reasons.push("Huyết áp tối đa ngoài ngưỡng (100-160)");
+            }
+            if (!isNaN(diastolic) && (diastolic < 60 || diastolic > 100)) {
+                isValid = false;
+                reasons.push("Huyết áp tối thiểu ngoài ngưỡng (60-100)");
+            }
+        }
+
+        const pulseVal = document.getElementById('slMach').value.trim();
+        if (pulseVal !== "") {
+            const pulse = parseInt(pulseVal);
+            if (!isNaN(pulse) && (pulse < 60 || pulse > 90)) {
+                isValid = false;
+                reasons.push("Nhịp tim ngoài ngưỡng (60-90)");
+            }
+        }
+
+        const tempVal = document.getElementById('slNhietDo').value.trim();
+        if (tempVal !== "") {
+            const temp = parseFloat(tempVal);
+            if (!isNaN(temp) && temp > 37.5) {
+                isValid = false;
+                reasons.push("Nhiệt độ > 37.5°C");
+            }
+        }
+
+        // Kiểm tra các bệnh lây nhiễm qua đường máu
+        if (document.getElementById('slCau1_Yes').checked) {
+            isValid = false;
+            reasons.push("Nhiễm HIV/AIDS");
+        }
+        if (document.getElementById('slCau2_Yes').checked) {
+            isValid = false;
+            reasons.push("Viêm gan B");
+        }
+        if (document.getElementById('slCau3_Yes').checked) {
+            isValid = false;
+            reasons.push("Viêm gan C");
+        }
+        if (document.getElementById('slCau4_Yes').checked) {
+            isValid = false;
+            reasons.push("Giang mai");
+        }
+
+        const toggleBtn = document.getElementById('slDanhGia');
+        const lyDoInput = document.getElementById('slLyDo');
+
+        if (!isValid) {
+            toggleBtn.checked = false;
+            toggleDanhGia(toggleBtn);
+            lyDoInput.value = reasons.join(", ");
+        } else {
+            toggleBtn.checked = true;
+            toggleDanhGia(toggleBtn);
+            lyDoInput.value = "";
+        }
+    }
+
+    function toggleDanhGia(cb) {
+        const lbl = document.getElementById('slDanhGiaLabel');
+        const lyDoContainer = document.getElementById('slLyDoContainer');
+        if (cb.checked) {
+            cb.style.backgroundColor = '#198754';
+            lbl.innerText = 'ĐỦ ĐIỀU KIỆN HIẾN MÁU';
+            lbl.className = 'form-check-label fw-bold text-success ms-3';
+            lyDoContainer.style.display = 'none';
+        } else {
+            cb.style.backgroundColor = '#dc3545';
+            cb.style.borderColor = '#dc3545';
+            lbl.innerText = 'KHÔNG ĐẠT YÊU CẦU';
+            lbl.className = 'form-check-label fw-bold text-danger ms-3';
+            lyDoContainer.style.display = 'block';
+        }
+    }
+
+    function loadScreeningData(element, maLichHien, name, height, weight, bg, count, cccd, phone, dob, gender, address) {
+        document.querySelectorAll('.donor-list-item').forEach(el => {
+            el.style.backgroundColor = '#f8f9fa';
+            el.style.borderColor = '#495057';
+            el.classList.remove('bg-white', 'shadow');
+        });
+        element.style.backgroundColor = '#ffffff';
+        element.style.borderColor = '#dc3545';
+        element.classList.add('shadow');
+
+        document.getElementById('screeningDonorName').innerHTML = `<div class="icon-square-container"><i class="bi bi-person-circle text-danger fs-5"></i></div>${name}`;
+        document.getElementById('screeningDonationCount').innerText = `Lần hiến thứ ${count}`;
+        document.getElementById('slMaLichHien').value = maLichHien;
+
+        document.getElementById('slCCCD').innerText = cccd || '--';
+        document.getElementById('slPhone').innerText = phone || '--';
+        document.getElementById('slDOB').innerText = dob || '--';
+        document.getElementById('slAddress').innerText = address || '--';
+        document.getElementById('slAddress').title = address || '';
+
+        document.getElementById('slCanNang').value = weight || '';
+        document.getElementById('slChieuCao').value = height || '';
+        if (bg) document.getElementById('slNhomMau').value = bg;
+        else document.getElementById('slNhomMau').value = '';
+        
+        // Clear manual inputs
+        document.getElementById('slHuyetAp').value = '';
+        document.getElementById('slMach').value = '';
+        document.getElementById('slNhietDo').value = '';
+        document.getElementById('slLyDo').value = '';
+
+        // Reset toggle
+        const toggleBtn = document.getElementById('slDanhGia');
+        toggleBtn.checked = true;
+        toggleDanhGia(toggleBtn);
+        
+        document.getElementById('slCau1_No').checked = true;
+        document.getElementById('slCau2_No').checked = true;
+        document.getElementById('slCau3_No').checked = true;
+        document.getElementById('slCau4_No').checked = true;
+
+        calculateBMI();
+        document.getElementById('btnHoanTatSangLoc').disabled = false;
+    }
+
+    // Xử lý gửi dữ liệu Sàng lọc
+    document.getElementById('btnHoanTatSangLoc').addEventListener('click', function() {
+        const maLichHien = document.getElementById('slMaLichHien').value;
+        if (!maLichHien) return;
+
+        const isDat = document.getElementById('slDanhGia').checked;
+        const lyDo = document.getElementById('slLyDo').value.trim();
+
+        if (!isDat && !lyDo) {
+            Swal.fire('Lưu ý', 'Vui lòng nhập lý do không đạt yêu cầu!', 'warning');
+            return;
+        }
+
+        const bmiStr = document.getElementById('slBMIResult').getAttribute('data-bmi');
+
+        const data = {
+            maLichHien: maLichHien,
+            canNang: parseFloat(document.getElementById('slCanNang').value) || null,
+            chieuCao: parseInt(document.getElementById('slChieuCao').value) || null,
+            chisoBMI: bmiStr ? parseFloat(bmiStr) : null,
+            huyetAp: document.getElementById('slHuyetAp').value || null,
+            mach: parseInt(document.getElementById('slMach').value) || null,
+            nhietDo: parseFloat(document.getElementById('slNhietDo').value) || null,
+            nhomMau: document.getElementById('slNhomMau').value || null,
+            cau1: document.getElementById('slCau1_Yes').checked,
+            cau2: document.getElementById('slCau2_Yes').checked,
+            cau3: document.getElementById('slCau3_Yes').checked,
+            cau4: document.getElementById('slCau4_Yes').checked,
+            ketLuan: isDat ? 1 : 0,
+            lyDo: isDat ? "" : lyDo
+        };
+
+        fetch('/Doctor/SubmitScreening', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        })
+        .then(res => res.json())
+        .then(result => {
+            if (result.success) {
+                Swal.fire('Thành công!', 'Đã lưu kết quả khám sàng lọc.', 'success').then(() => location.reload());
+            } else {
+                Swal.fire('Lỗi', result.message, 'error');
+            }
+        });
+    });
+
+    // ==========================================
+    // LOGIC CHO BƯỚC 3: LẤY MÁU
+    // ==========================================
+    let bloodTimerInterval = null;
+    let bloodTotalSeconds = 0;
+    
+    function loadBloodCollectionData(element, maLichHien, name, height, weight, count, dob, gender, address, maPhieu) {
+        document.querySelectorAll('.bc-list-item').forEach(el => {
+            el.style.backgroundColor = '#f8f9fa';
+            el.style.borderColor = '#495057';
+            el.classList.remove('bg-white', 'shadow');
+        });
+        element.style.backgroundColor = '#ffffff';
+        element.style.borderColor = '#dc3545';
+        element.classList.add('shadow');
+
+        // Hiển thị Header
+        document.getElementById('bcDonorName').innerHTML = `<div class="icon-square-container"><i class="bi bi-person-circle text-danger fs-5"></i></div>${name} <span class="text-muted ms-2" style="font-size:1rem;">(${gender})</span>`;
+        document.getElementById('bcDonationCount').innerText = `Lần hiến thứ ${count}`;
+        
+        // Lưu Id
+        document.getElementById('bcMaLichHien').value = maLichHien;
+        document.getElementById('bcMaPhieu').value = maPhieu || '';
+
+        // Điền thông tin hành chính
+        document.getElementById('bcChieuCao').innerText = height ? height + ' cm' : '-- cm';
+        document.getElementById('bcCanNang').innerText = weight ? weight + ' kg' : '-- kg';
+        document.getElementById('bcDOB').innerText = dob || '--';
+        
+        // Reset Form Vật tư
+        document.getElementById('bcMaTuiMau').value = 'Đang tải...';
+        document.querySelectorAll('.volume-card').forEach(c => c.classList.remove('active'));
+        document.getElementById('bcTheTichChon').value = '0';
+        
+        // Auto-select thể tích máu dự kiến
+        let w = parseFloat(weight);
+        let vol = 0;
+        if (!isNaN(w)) {
+            if (w >= 60) {
+                vol = 450;
+            } else if (w >= 50) {
+                vol = 350;
+            } else if ((gender === 'Nam' && w >= 45) || (gender === 'Nữ' && w >= 42)) {
+                vol = 250;
+            } else {
+                vol = 250; // Mặc định cho trường hợp dưới chuẩn hoặc không rõ
+            }
+        }
+        
+        if (vol > 0) {
+            document.querySelectorAll('.volume-card').forEach(c => {
+                if (c.innerText.includes(vol.toString())) {
+                    selectVolume(c, vol);
+                }
+            });
+        }
+        
+        fetch('/Doctor/GetNextMaTuiMau')
+            .then(res => res.json())
+            .then(result => {
+                if (result.success) {
+                    document.getElementById('bcMaTuiMau').value = result.nextMaTuiMau;
+                } else {
+                    document.getElementById('bcMaTuiMau').value = '';
+                }
+                checkBloodCollectionReady();
+            })
+            .catch(() => {
+                document.getElementById('bcMaTuiMau').value = '';
+            });
+        
+        // Reset Form Timer
+        clearInterval(bloodTimerInterval);
+        bloodTotalSeconds = 0;
+        document.getElementById('bcTimerDisplay').innerText = "00:00";
+        document.getElementById('btnStartTimer').disabled = false;
+        document.getElementById('btnStopTimer').disabled = true;
+        document.getElementById('bcThoiDiemLay').value = '';
+        document.getElementById('bcThoiLuong').value = '0';
+        
+        // Reset Trạng thái đánh giá
+        const toggleStatus = document.getElementById('bcDanhGia');
+        toggleStatus.checked = true;
+        toggleBCStatus(toggleStatus);
+        document.getElementById('bcGhiChu').value = '';
+
+        document.getElementById('btnHoanTatLayMau').disabled = true;
+    }
+
+    function selectVolume(element, volume) {
+        document.querySelectorAll('.volume-card').forEach(c => c.classList.remove('active'));
+        element.classList.add('active');
+        document.getElementById('bcTheTichChon').value = volume;
+        checkBloodCollectionReady();
+    }
+
+    function startBloodTimer() {
+        if (document.getElementById('bcTheTichChon').value == "0" || document.getElementById('bcMaTuiMau').value.trim() === "") {
+            Swal.fire('Lưu ý', 'Vui lòng nhập Mã túi máu và Chọn Thể tích trước khi bấm giờ!', 'warning');
+            return;
+        }
+        document.getElementById('btnStartTimer').disabled = true;
+        document.getElementById('btnStopTimer').disabled = false;
+        document.getElementById('bcThoiDiemLay').value = new Date().toISOString();
+        
+        bloodTotalSeconds = 0;
+        document.getElementById('bcTimerDisplay').innerText = "00:00";
+        
+        bloodTimerInterval = setInterval(() => {
+            bloodTotalSeconds++;
+            const m = Math.floor(bloodTotalSeconds / 60).toString().padStart(2, '0');
+            const s = (bloodTotalSeconds % 60).toString().padStart(2, '0');
+            document.getElementById('bcTimerDisplay').innerText = `${m}:${s}`;
+        }, 1000);
+    }
+
+    function stopBloodTimer() {
+        clearInterval(bloodTimerInterval);
+        document.getElementById('btnStopTimer').disabled = true;
+        document.getElementById('bcThoiLuong').value = bloodTotalSeconds;
+        checkBloodCollectionReady();
+    }
+
+    function toggleBCStatus(cb) {
+        const lbl = document.getElementById('bcDanhGiaLabel');
+        const txtNotes = document.getElementById('bcGhiChu');
+        const txtMaTui = document.getElementById('bcMaTuiMau');
+        if (cb.checked) {
+            cb.style.backgroundColor = '#198754';
+            lbl.innerText = 'LẤY MÁU THÀNH CÔNG';
+            lbl.className = 'form-check-label fw-bold text-success ms-3';
+            txtNotes.style.display = 'none';
+            txtMaTui.disabled = false;
+        } else {
+            cb.style.backgroundColor = '#dc3545';
+            cb.style.borderColor = '#dc3545';
+            lbl.innerText = 'CÓ SỰ CỐ';
+            lbl.className = 'form-check-label fw-bold text-danger ms-3';
+            txtNotes.style.display = 'block';
+            txtMaTui.disabled = true; // Không bắt buộc nhập mã túi máu
+        }
+        checkBloodCollectionReady();
+    }
+
+    function checkBloodCollectionReady() {
+        const isSuccess = document.getElementById('bcDanhGia').checked;
+        const maTui = document.getElementById('bcMaTuiMau').value.trim();
+        const volume = document.getElementById('bcTheTichChon').value;
+        const thoiLuong = parseInt(document.getElementById('bcThoiLuong').value);
+        const lyDo = document.getElementById('bcGhiChu').value.trim();
+        
+        if (isSuccess) {
+            // Lấy máu thành công: Yêu cầu mã túi, thể tích và thời gian
+            if (maTui !== "" && volume !== "0" && thoiLuong > 0) {
+                document.getElementById('btnHoanTatLayMau').disabled = false;
+            } else {
+                document.getElementById('btnHoanTatLayMau').disabled = true;
+            }
+        } else {
+            // Có sự cố: Chỉ yêu cầu nhập lý do là cho phép hoàn tất
+            if (lyDo !== "") {
+                document.getElementById('btnHoanTatLayMau').disabled = false;
+            } else {
+                document.getElementById('btnHoanTatLayMau').disabled = true;
+            }
+        }
+    }
+
+    // Kích hoạt check nút Hoàn tất khi gõ mã túi máu
+    document.getElementById('bcMaTuiMau').addEventListener('input', checkBloodCollectionReady);
+
+    // Xử lý sự kiện nhấn nút "HOÀN TẤT" của bước Lấy máu
+    document.getElementById('btnHoanTatLayMau').addEventListener('click', function() {
+        const maLichHien = document.getElementById('bcMaLichHien').value;
+        if (!maLichHien) return;
+
+        const isSuccess = document.getElementById('bcDanhGia').checked;
+        const lyDo = document.getElementById('bcGhiChu').value.trim();
+
+        if (!isSuccess && !lyDo) {
+            Swal.fire('Lưu ý', 'Vui lòng nhập ghi chú (lý do sự cố) khi lấy máu không thành công!', 'warning');
+            return;
+        }
+
+        const data = {
+            maLichHien: maLichHien,
+            maTuiMau: document.getElementById('bcMaTuiMau').value.trim() || ("ERR_" + maLichHien), // Sinh mã lỗi nếu để trống
+            theTich: parseInt(document.getElementById('bcTheTichChon').value) || 0,
+            thoiGianLay: parseInt(document.getElementById('bcThoiLuong').value) || 0,
+            trangThai: isSuccess ? 1 : 0,
+            lyDo: isSuccess ? null : lyDo
+        };
+
+        fetch('/Doctor/SubmitBloodCollection', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        })
+        .then(res => res.json())
+        .then(result => {
+            if (result.success) {
+                let msg = isSuccess ? 'Hoàn tất lấy máu thành công! Đã lưu kết quả Đơn vị máu.' : 'Đã ghi nhận sự cố và hủy tờ khai sức khỏe của người hiến máu này.';
+                Swal.fire('Thành công!', msg, 'success').then(() => location.reload());
+            } else {
+                Swal.fire('Lỗi', result.message, 'error');
+            }
+        });
+    });
+</script>
+</div>
